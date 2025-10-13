@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { dbConnect } from '../../../../../lib/mongodb.js';
-import User from '../../../../../models/User.js';
+import { dbConnect } from '@/lib/mongodb';
+import User from '@/models/User';
 
 /**
  * API Route pour récupérer un utilisateur par email

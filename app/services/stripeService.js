@@ -1,15 +1,20 @@
 import Stripe from 'stripe';
 
-// Initialize Stripe with secret key
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: '2024-12-18.acacia',
-});
+function getStripe() {
+  const secretKey = process.env.STRIPE_SECRET_KEY;
+  if (!secretKey) {
+    throw new Error('Stripe not configured: set STRIPE_SECRET_KEY to enable payments.');
+  }
+  // Use a stable, GA API version supported by the Stripe SDK
+  return new Stripe(secretKey, { apiVersion: '2023-10-16' });
+}
 
 /**
  * Create a Stripe customer for an organization
  */
 export async function createCustomer(organizationData) {
   try {
+    const stripe = getStripe();
     const customer = await stripe.customers.create({
       email: organizationData.email,
       name: organizationData.name,
@@ -37,6 +42,7 @@ export async function createCheckoutSession({
   metadata = {}
 }) {
   try {
+    const stripe = getStripe();
     const sessionParams = {
       customer: customerId,
       payment_method_types: ['card'],
@@ -72,6 +78,7 @@ export async function createCheckoutSession({
  */
 export async function createCustomerPortalSession(customerId, returnUrl) {
   try {
+    const stripe = getStripe();
     const session = await stripe.billingPortal.sessions.create({
       customer: customerId,
       return_url: returnUrl,
@@ -88,6 +95,7 @@ export async function createCustomerPortalSession(customerId, returnUrl) {
  */
 export async function getSubscription(subscriptionId) {
   try {
+    const stripe = getStripe();
     const subscription = await stripe.subscriptions.retrieve(subscriptionId);
     return subscription;
   } catch (error) {
@@ -101,6 +109,7 @@ export async function getSubscription(subscriptionId) {
  */
 export async function getCustomer(customerId) {
   try {
+    const stripe = getStripe();
     const customer = await stripe.customers.retrieve(customerId);
     return customer;
   } catch (error) {
@@ -114,6 +123,7 @@ export async function getCustomer(customerId) {
  */
 export async function updateSubscription(subscriptionId, updates) {
   try {
+    const stripe = getStripe();
     const subscription = await stripe.subscriptions.update(subscriptionId, updates);
     return subscription;
   } catch (error) {
@@ -127,6 +137,7 @@ export async function updateSubscription(subscriptionId, updates) {
  */
 export async function cancelSubscription(subscriptionId, immediately = false) {
   try {
+    const stripe = getStripe();
     const subscription = await stripe.subscriptions.cancel(subscriptionId, {
       prorate: !immediately,
     });
@@ -142,11 +153,10 @@ export async function cancelSubscription(subscriptionId, immediately = false) {
  */
 export function constructWebhookEvent(payload, signature, secret) {
   try {
+    const stripe = getStripe();
     return stripe.webhooks.constructEvent(payload, signature, secret);
   } catch (error) {
     console.error('[stripeService.constructWebhookEvent] Error:', error);
     throw new Error(`Webhook signature verification failed: ${error.message}`);
   }
 }
-
-export default stripe; 

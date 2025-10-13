@@ -43,7 +43,7 @@ export const GET = withTenantContext(async function(request) {
       { status: 500 }
     );
   }
-}););
+});
 
 /**
  * Créer une nouvelle équipe
