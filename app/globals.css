@@ -1,26 +1,278 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: 210 36% 97%;
+  --foreground: 222 47% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 12%;
+  --primary: 221 83% 54%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 14% 96%;
+  --secondary-foreground: 222 47% 22%;
+  --muted: 220 14% 94%;
+  --muted-foreground: 220 10% 42%;
+  --accent: 198 93% 65%;
+  --accent-foreground: 213 100% 14%;
+  --destructive: 0 84% 63%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 221 83% 54%;
+  --radius: 0.75rem;
+  --sidebar-width: 18rem;
+  --sidebar-width-mobile: 20rem;
+  --header-height: 4rem;
+
+  --sidebar-background: 222 47% 12%;
+  --sidebar-foreground: 210 40% 96%;
+  --sidebar-primary: 221 83% 54%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 217 91% 60%;
+  --sidebar-accent-foreground: 210 40% 98%;
+  --sidebar-border: 222 47% 20%;
+  --sidebar-ring: 221 83% 54%;
+
+  --brand-primary: 212 51% 23%;
+  --brand-primary-foreground: 210 40% 96%;
+  --brand-surface: 210 36% 96%;
+  --brand-background: 210 40% 99%;
+  --brand-accent: 198 93% 65%;
+  --brand-accent-foreground: 213 100% 14%;
+  --brand-graph-blue: 221 83% 54%;
+  --brand-graph-purple: 262 83% 58%;
+  --brand-glow: 198 93% 72%;
+
+  --chart-teal: 173 82% 41%;
+  --chart-amber: 38 92% 51%;
+  --chart-green: 158 64% 45%;
+  --chart-red: 0 84% 63%;
+  --success: 158 64% 45%;
+  --warning: 48 96% 53%;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.dark {
+  color-scheme: dark;
+  --background: 222 47% 8%;
+  --foreground: 214 32% 96%;
+  --card: 222 47% 12%;
+  --card-foreground: 214 32% 96%;
+  --popover: 222 47% 12%;
+  --popover-foreground: 214 32% 96%;
+  --primary: 221 83% 68%;
+  --primary-foreground: 222 47% 10%;
+  --secondary: 220 16% 18%;
+  --secondary-foreground: 214 32% 96%;
+  --muted: 220 16% 20%;
+  --muted-foreground: 220 11% 65%;
+  --accent: 198 93% 68%;
+  --accent-foreground: 222 47% 12%;
+  --destructive: 0 72% 45%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 222 27% 25%;
+  --input: 222 27% 25%;
+  --ring: 221 83% 70%;
+
+  --sidebar-background: 222 47% 4%;
+  --sidebar-foreground: 213 31% 86%;
+  --sidebar-primary: 221 83% 66%;
+  --sidebar-primary-foreground: 222 47% 6%;
+  --sidebar-accent: 198 93% 70%;
+  --sidebar-accent-foreground: 222 47% 6%;
+  --sidebar-border: 222 47% 15%;
+  --sidebar-ring: 221 83% 70%;
+
+  --brand-primary: 221 57% 18%;
+  --brand-primary-foreground: 214 32% 96%;
+  --brand-surface: 222 47% 12%;
+  --brand-background: 222 47% 7%;
+  --brand-accent: 198 93% 70%;
+  --brand-accent-foreground: 222 47% 6%;
+  --brand-graph-blue: 221 83% 66%;
+  --brand-graph-purple: 262 78% 68%;
+  --brand-glow: 198 93% 56%;
+
+  --chart-teal: 173 82% 48%;
+  --chart-amber: 38 90% 58%;
+  --chart-green: 158 60% 52%;
+  --chart-red: 0 78% 58%;
+  --success: 158 60% 52%;
+  --warning: 48 100% 60%;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: hsl(var(--background));
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring));
+  }
+
+  ::selection {
+    background-color: hsla(var(--brand-graph-blue) / 0.12);
+    color: hsl(var(--foreground));
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .layout-stable {
+    contain: layout style paint;
+    will-change: transform;
+    transform: translateZ(0);
+  }
+
+  .sidebar-reserved {
+    padding-left: var(--sidebar-width);
+  }
+
+  .sidebar-fixed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--sidebar-width);
+    z-index: 50;
+    transform: translateZ(0);
+    background-color: hsl(var(--sidebar-background));
+  }
+
+  .main-content {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+  }
+
+  .sidebar-placeholder {
+    background: linear-gradient(90deg, rgba(148, 163, 184, 0.35) 25%, rgba(191, 219, 254, 0.6) 50%, rgba(148, 163, 184, 0.35) 75%);
+    background-size: 200% 100%;
+  }
+  
+  @keyframes shimmer {
+    0% {
+      background-position: 200% 0;
+    }
+    100% {
+      background-position: -200% 0;
+    }
+  }
+  
+  .sidebar-placeholder {
+    animation: shimmer 1.5s infinite;
+  }
+
+  .dark .sidebar-placeholder {
+    background: linear-gradient(90deg, rgba(51, 65, 85, 0.35) 25%, rgba(59, 130, 246, 0.45) 50%, rgba(51, 65, 85, 0.35) 75%);
+    background-size: 200% 100%;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground transition-colors hover:bg-secondary/70;
+  }
+}
+
+@layer utilities {
+  .gpu-accelerated {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+  }
+
+  .will-change-transform {
+    will-change: transform;
+  }
+
+  .contain-layout {
+    contain: layout style paint;
+  }
+
+  @media (max-width: 1023px) {
+    .sidebar-reserved {
+      padding-left: 0;
+    }
+
+    .main-content {
+      margin-left: 0;
+    }
+  }
+
+  /* Custom scrollbar styles */
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    @apply bg-slate-100 dark:bg-slate-800 rounded;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    @apply bg-slate-300 dark:bg-slate-600 rounded hover:bg-slate-400 dark:hover:bg-slate-500;
+  }
+
+  /* Firefox scrollbar */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(203 213 225) rgb(241 245 249);
+  }
+
+  .dark .scrollbar-thin {
+    scrollbar-color: rgb(71 85 105) rgb(30 41 59);
+  }
+
+  /* Collapsible sections animation */
+  .collapsible-content {
+    transition: max-height 0.3s ease-in-out, opacity 0.2s ease-in-out;
+    overflow: hidden;
+  }
+
+  .collapsible-content.collapsed {
+    max-height: 0;
+    opacity: 0;
+  }
+
+  .collapsible-content.expanded {
+    max-height: 2000px;
+    opacity: 1;
+  }
+
+  /* Section headers */
+  .section-header {
+    @apply flex items-center justify-between cursor-pointer p-3 rounded-lg transition-colors;
+    @apply hover:bg-slate-50 dark:hover:bg-slate-800/50;
+    @apply border border-transparent hover:border-slate-200 dark:hover:border-slate-700;
+  }
+
+  .section-header-icon {
+    @apply w-5 h-5 text-slate-600 dark:text-slate-400;
+  }
+
+  .section-header-title {
+    @apply text-sm font-medium text-slate-700 dark:text-slate-300 flex items-center gap-2;
+  }
 }

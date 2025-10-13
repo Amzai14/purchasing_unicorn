@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#2D3142" />
+  <text x="200" y="100" font-family="Arial" font-size="32" text-anchor="middle" fill="#FFFFFF">OpenAI</text>
+  <rect x="100" y="120" width="200" height="100" fill="#4F5D75" />
+  <text x="200" y="180" font-family="Arial" font-size="24" text-anchor="middle" fill="#FFFFFF">NFT</text>
+  <text x="200" y="250" font-family="Arial" font-size="18" text-anchor="middle" fill="#EF8354">Copyright Issues</text>
+</svg>

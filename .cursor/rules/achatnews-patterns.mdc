@@ -1,0 +1,163 @@
+---
+name: achatnews-patterns.mdc
+description: AchatNews project-specific patterns and conventions
+globs: **/*.{js,jsx}
+alwaysApply: true
+---
+
+# AchatNews Project Patterns
+
+## File Organization
+- Services go in `app/services/[feature]Service.js`
+- Models go in `app/models/[Model].js`
+- Components go in `app/components/[Component].js`
+- API routes go in `app/api/[endpoint]/route.js`
+- Use `@/` path alias for imports from app directory
+
+## Naming Conventions
+- Services: `[feature]Service.js` (camelCase)
+- Models: `[Model].js` (PascalCase)
+- Components: `[Component].js` (PascalCase)
+- Hooks: `use[Feature].js` (camelCase with 'use' prefix)
+- Constants: UPPER_SNAKE_CASE
+
+## Code Patterns
+
+### Services
+- Export named functions, not default
+- Use try-catch with descriptive error messages
+- Log errors with service and function name prefix: `[serviceName.functionName]`
+- Always validate inputs
+- Return consistent data structures
+
+### API Routes
+- Always call `await connectDB()` before database operations
+- Use NextResponse.json() for responses
+- Return proper HTTP status codes
+- Handle errors with try-catch
+- Log errors with route path prefix: `[API /api/path METHOD]`
+
+### Components
+- Add `'use client'` directive when using React hooks
+- Destructure props in function parameters
+- Use Tailwind CSS for styling
+- Import UI components from `@/components/ui/`
+- Handle loading and error states
+- Use meaningful variable names
+
+### Models
+- Use Mongoose schemas with timestamps: true
+- Add virtuals, methods, and middleware as needed
+- Export both named and default: `export { Model }; export default Model;`
+- Use `mongoose.models.ModelName || mongoose.model()` pattern
+- Add indexes for frequently queried fields
+
+### Database Queries
+- Use `.populate()` for referenced documents
+- Use `.select()` to limit returned fields
+- Use `.lean()` for read-only queries (better performance)
+- Always exclude password field: `.select('-password')`
+- Use pagination for large datasets
+
+## Technology Stack
+- Framework: Next.js 14 App Router
+- Language: JavaScript (NOT TypeScript)
+- UI: React 18 + TailwindCSS + Radix UI
+- Database: MongoDB + Mongoose
+- State: React Context + SWR
+- No Redux, no Zustand
+
+## Common Imports
+```javascript
+// Next.js
+import { NextResponse } from 'next/server';
+
+// React
+import { useState, useEffect } from 'react';
+
+// Database
+import connectDB from '@/lib/mongodb';
+import Model from '@/models/Model';
+
+// Services
+import { functionName } from '@/services/serviceName';
+
+// Components
+import Component from '@/components/Component';
+import { Button } from '@/components/ui/button';
+
+// Hooks
+import useHook from '@/hooks/useHook';
+```
+
+## Error Handling Pattern
+```javascript
+try {
+  // Operation
+} catch (error) {
+  console.error('[Context.functionName] Error:', error);
+  throw new Error(`Descriptive message: ${error.message}`);
+}
+```
+
+## Logging Pattern
+- Use descriptive prefixes: `[ServiceName.functionName]`
+- Log important operations, not every line
+- Include relevant context in logs
+- Use console.error for errors, console.log for info
+
+## Authentication
+- JWT tokens stored in httpOnly cookies or localStorage
+- Always validate user authentication in protected routes
+- Check user permissions before operations
+- Use bcrypt for password hashing (12 rounds)
+
+## Data Fetching
+- Client-side: Use SWR with fetcher function
+- Server-side: Use fetch with cache options
+- API routes: Use services, not direct model access
+- Always handle loading and error states
+
+## Styling
+- Use Tailwind CSS utility classes
+- No custom CSS files (except globals.css)
+- Use shadcn/ui components for UI primitives
+- Follow responsive design patterns
+- Use semantic HTML elements
+
+## Testing
+- Write tests for all services
+- Test error cases, not just happy paths
+- Use descriptive test names
+- Mock external dependencies
+- Aim for 80%+ coverage on services
+
+## Documentation
+- Add JSDoc comments for exported functions
+- Update AI_CONTEXT.md for new patterns
+- Update CODEBASE_GUIDE.md for new files/directories
+- Keep README.md up-to-date with features
+
+## Security
+- Never commit secrets or API keys
+- Always validate and sanitize user input
+- Use parameterized queries (Mongoose does this)
+- Implement rate limiting on API routes
+- Log security-relevant events
+
+## Performance
+- Use MongoDB indexes for frequent queries
+- Implement pagination for large datasets
+- Use .select() to limit returned fields
+- Cache frequently accessed data
+- Optimize images with Next.js Image component
+
+## Avoid
+- Don't use TypeScript (project is JavaScript)
+- Don't use inline styles (use Tailwind)
+- Don't access localStorage on server
+- Don't forget 'use client' directive for hooks
+- Don't commit console.log statements
+- Don't use var (use const/let)
+- Don't forget error handling
+- Don't skip input validation

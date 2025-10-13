@@ -1,7 +1,10 @@
 {
   "compilerOptions": {
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./app/*"],
+      "@/models/*": ["./app/models/*"],
+      "@/services/*": ["./app/services/*"],
+      "@/utils/*": ["./utils/*"]
     }
   }
 }

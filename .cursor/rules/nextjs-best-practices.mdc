@@ -1,0 +1,372 @@
+---
+name: nextjs-best-practices.mdc
+description: Next.js 14 App Router best practices for AchatNews
+globs: **/*.{js,jsx}
+alwaysApply: true
+---
+
+# Next.js 14 App Router Best Practices for AchatNews
+
+## App Router Structure
+- Use `app/` directory for all routes and pages
+- Create `page.js` files for routes: `app/dashboard/page.js`
+- Use `layout.js` for shared layouts: `app/layout.js`, `app/dashboard/layout.js`
+- Use `loading.js` for loading states: `app/dashboard/loading.js`
+- Use `error.js` for error boundaries: `app/dashboard/error.js`
+- Use `not-found.js` for 404 pages: `app/not-found.js`
+
+## Server vs Client Components
+- **Default**: Server Components (no 'use client' directive)
+- **Client Components**: Add `'use client'` at top of file
+- Use client components for:
+  - React hooks (useState, useEffect, etc.)
+  - Browser APIs (localStorage, window, etc.)
+  - Event handlers
+  - Interactive components
+
+## API Routes
+- Location: `app/api/[endpoint]/route.js`
+- Export HTTP methods: `GET`, `POST`, `PUT`, `DELETE`
+- Always call `await connectDB()` before database operations
+- Use `NextResponse.json()` for responses
+- Return proper HTTP status codes
+
+```javascript
+// app/api/feeds/route.js
+import { NextResponse } from 'next/server';
+import connectDB from '@/lib/mongodb';
+import { getAllFeeds } from '@/services/feedService';
+
+export async function GET() {
+  try {
+    await connectDB();
+    const feeds = await getAllFeeds();
+    return NextResponse.json({ data: feeds });
+  } catch (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+}
+```
+
+## Data Fetching Patterns
+
+### Server Components (Default)
+```javascript
+// app/dashboard/page.js
+import { getAllFeeds } from '@/services/feedService';
+
+export default async function Dashboard() {
+  const feeds = await getAllFeeds();
+  
+  return (
+    <div>
+      {feeds.map(feed => (
+        <div key={feed.id}>{feed.title}</div>
+      ))}
+    </div>
+  );
+}
+```
+
+### Client Components with SWR
+```javascript
+// app/components/FeedList.js
+'use client';
+
+import useSWR from 'swr';
+
+const fetcher = (url) => fetch(url).then(r => r.json());
+
+export default function FeedList() {
+  const { data, error, isLoading } = useSWR('/api/feeds', fetcher);
+  
+  if (isLoading) return <div>Loading...</div>;
+  if (error) return <div>Error loading feeds</div>;
+  
+  return (
+    <div>
+      {data?.data?.map(feed => (
+        <div key={feed.id}>{feed.title}</div>
+      ))}
+    </div>
+  );
+}
+```
+
+## Metadata and SEO
+- Export metadata object for static metadata
+- Use `generateMetadata` for dynamic metadata
+- Use `generateStaticParams` for static generation
+
+```javascript
+// app/feeds/[id]/page.js
+export async function generateMetadata({ params }) {
+  const feed = await getFeed(params.id);
+  return {
+    title: feed.title,
+    description: feed.description,
+  };
+}
+```
+
+## Error Handling
+- Use `error.js` files for error boundaries
+- Return proper HTTP status codes from API routes
+- Handle errors gracefully in components
+
+```javascript
+// app/error.js
+'use client';
+
+export default function Error({ error, reset }) {
+  return (
+    <div>
+      <h2>Something went wrong!</h2>
+      <button onClick={() => reset()}>Try again</button>
+    </div>
+  );
+}
+```
+
+## Performance Optimization
+- Use `cache: 'force-cache'` for static data
+- Use `cache: 'no-store'` for dynamic data
+- Implement proper loading states
+- Use Next.js Image component for images
+- Use dynamic imports for code splitting
+
+## Path Aliases
+- Use `@/` for imports from app directory
+- Configure in `jsconfig.json`:
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./app/*"]
+    }
+  }
+}
+```
+
+## Common Patterns
+
+### Layout with Navigation
+```javascript
+// app/dashboard/layout.js
+import Sidebar from '@/components/Sidebar';
+
+export default function DashboardLayout({ children }) {
+  return (
+    <div className="flex">
+      <Sidebar />
+      <main className="flex-1">{children}</main>
+    </div>
+  );
+}
+```
+
+### Dynamic Routes
+```javascript
+// app/feeds/[id]/page.js
+export default async function FeedPage({ params }) {
+  const feed = await getFeed(params.id);
+  return <div>{feed.title}</div>;
+}
+```
+
+### Search Params
+```javascript
+// app/search/page.js
+export default function SearchPage({ searchParams }) {
+  const query = searchParams.q;
+  return <div>Searching for: {query}</div>;
+}
+```
+
+---
+name: react-best-practices.mdc
+description: React best practices for AchatNews
+globs: **/*.{js,jsx}
+alwaysApply: true
+---
+
+# React Best Practices for AchatNews
+
+## Component Patterns
+- Use functional components with hooks
+- Add `'use client'` directive when using hooks
+- Destructure props in function parameters
+- Use meaningful component and variable names
+- Keep components small (< 200 lines)
+
+## State Management
+- Use React Context for global state
+- Use SWR for server state management
+- Use useState for local component state
+- Use useReducer for complex state logic
+- **No Redux or Zustand** (project uses Context + SWR)
+
+## Hooks Best Practices
+- Use custom hooks to extract reusable logic
+- Follow the rules of hooks
+- Use useCallback for expensive functions
+- Use useMemo for expensive calculations
+- Use useEffect for side effects
+
+## Component Composition
+- Use composition over inheritance
+- Create reusable UI components
+- Use children prop for flexible components
+- Extract business logic into custom hooks
+
+## Performance
+- Use React.memo for expensive components
+- Use useMemo for expensive calculations
+- Use useCallback for stable function references
+- Avoid creating objects in render
+
+## Error Boundaries
+- Implement error boundaries for error handling
+- Use try-catch in async operations
+- Provide fallback UI for errors
+- Log errors for debugging
+
+---
+name: mongodb-best-practices.mdc
+description: MongoDB and Mongoose patterns for AchatNews
+globs: **/{models,services,api}/**/*.js
+alwaysApply: true
+---
+
+# MongoDB & Mongoose Best Practices
+
+## Connection
+- Always call `await connectDB()` before database operations
+- Connection is singleton, safe to call multiple times
+- Import from `@/lib/mongodb`
+
+## Model Pattern
+```javascript
+import mongoose from 'mongoose';
+
+const Schema = new mongoose.Schema({
+  // fields
+}, { 
+  timestamps: true,
+  toJSON: { virtuals: true },
+  toObject: { virtuals: true }
+});
+
+// Add virtuals, methods, middleware
+
+const Model = mongoose.models.ModelName || mongoose.model('ModelName', Schema);
+export { Model };
+export default Model;
+```
+
+## Query Patterns
+- Find: `Model.find({ field: value })`
+- FindById: `Model.findById(id)`
+- Create: `Model.create(data)` or `new Model(data).save()`
+- Update: `Model.findByIdAndUpdate(id, data, { new: true })`
+- Delete: `Model.findByIdAndDelete(id)`
+- Populate: `.populate('refField')`
+- Select: `.select('field1 field2')` or `.select('-excludeField')`
+- Lean: `.lean()` for read-only (better performance)
+
+## Indexes
+- Add indexes for frequently queried fields
+- Use compound indexes for multi-field queries
+- Example: `Schema.index({ email: 1, status: 1 })`
+
+## Security
+- Always exclude password: `.select('-password')`
+- Use `select: false` in schema for sensitive fields
+- Validate and sanitize all inputs
+
+---
+name: testing-best-practices.mdc
+description: Testing best practices for AchatNews
+globs: **/*.{js,jsx}
+alwaysApply: true
+---
+
+# Testing Best Practices for AchatNews
+
+## Test Structure
+- Mirror the structure of what you're testing
+- Use descriptive test names
+- Group related tests with `describe`
+- Use `it` for individual test cases
+
+## Service Testing
+```javascript
+// __tests__/services/feedService.test.js
+import { getAllFeeds, createFeed } from '@/services/feedService';
+
+describe('feedService', () => {
+  describe('getAllFeeds', () => {
+    it('should return all feeds', async () => {
+      const feeds = await getAllFeeds();
+      expect(Array.isArray(feeds)).toBe(true);
+    });
+  });
+});
+```
+
+## Component Testing
+- Test user interactions, not implementation details
+- Use `@testing-library/react` for component testing
+- Mock external dependencies
+- Test error states and loading states
+
+## API Route Testing
+- Test all HTTP methods
+- Test error handling
+- Test authentication and authorization
+- Mock database operations
+
+## Coverage Requirements
+- Services: 80%+ coverage
+- Utilities: 90%+ coverage
+- Components: 70%+ coverage
+- API Routes: 70%+ coverage
+
+---
+name: styling-best-practices.mdc
+description: Styling guidelines for AchatNews
+globs: **/*.{js,jsx,css}
+alwaysApply: true
+---
+
+# Styling Best Practices for AchatNews
+
+## Tailwind CSS
+- Use utility classes for styling
+- No custom CSS files (except globals.css)
+- Use responsive design patterns
+- Follow mobile-first approach
+
+## Component Styling
+- Use Tailwind classes for styling
+- Use shadcn/ui components for UI primitives
+- Use Radix UI for headless components
+- Avoid inline styles (except dynamic values)
+
+## Responsive Design
+- Use responsive prefixes: `sm:`, `md:`, `lg:`, `xl:`
+- Test on multiple screen sizes
+- Use semantic HTML elements
+- Follow accessibility guidelines
+
+## Dark Mode
+- Use CSS variables for theming
+- Support system preference
+- Test both light and dark modes
+- Use consistent color schemes
+
+## Performance
+- Optimize images with Next.js Image
+- Use appropriate image formats
+- Implement lazy loading
+- Minimize CSS bundle size

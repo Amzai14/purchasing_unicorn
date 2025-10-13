@@ -1,0 +1,121 @@
+import { NextResponse } from "next/server";
+import { v4 as uuid } from "uuid";
+import { dbConnect } from "@/lib/mongodb";
+import { verifyAuth, createAuthResponse } from "@/lib/auth";
+import { withTenantContext } from "@/lib/tenantContext";
+import { checkQuota } from "@/services/quotaMiddleware";
+import { incrementUsage } from "@/services/quotaService";
+import Feed from "@/models/Feed";
+
+/* -------- GET: tous les feeds -------- */
+export const GET = withTenantContext(async function(request) {
+  try {
+    // Verify authentication
+    const authResult = await verifyAuth(request);
+    const authError = createAuthResponse(authResult);
+    if (authError) return authError;
+    
+    const { tenantContext } = request;
+    
+    if (!tenantContext || !tenantContext.tenantId) {
+      return NextResponse.json(
+        { success: false, error: "Tenant context not found" },
+        { status: 400 }
+      );
+    }
+    
+    await dbConnect();
+    const feeds = await Feed.find({ tenantId: tenantContext.tenantId });
+    return NextResponse.json({ success: true, data: feeds });
+  } catch (error) {
+    console.error("Erreur GET /api/feeds:", error);
+    return NextResponse.json({ success: false, error: "Erreur serveur" }, { status: 500 });
+  }
+});
+
+/* -------- POST: créer un feed -------- */
+export const POST = withTenantContext(async function(request) {
+  try {
+    // Verify authentication
+    const authResult = await verifyAuth(request);
+    const authError = createAuthResponse(authResult);
+    if (authError) return authError;
+    
+    const { tenantContext } = request;
+    
+    if (!tenantContext || !tenantContext.tenantId) {
+      return NextResponse.json(
+        { success: false, error: "Tenant context not found" },
+        { status: 400 }
+      );
+    }
+    
+    // Check quota before creating feed
+    const quotaResponse = await checkQuota(request, 'feeds', 1);
+    if (quotaResponse) {
+      return quotaResponse;
+    }
+    
+    await dbConnect();
+    const body = await request.json();
+
+    // Generate a unique slug from the title
+    const baseSlug = body.title.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, '');
+    const slug = `${baseSlug}-${Date.now()}`;
+    
+    const newFeed = new Feed({
+      id: uuid(),
+      title: body.title,
+      slug: slug,
+      description: body.description,
+      familleAchat: body.familleAchat,
+      language: body.language,
+      country: body.country,
+      sourceMode: body.sourceMode,
+      includeKeywords: body.includeKeywords,
+      exactPhrase: body.exactPhrase,
+      excludeWords: body.excludeWords,
+      website: body.website,
+      intitle: body.intitle,
+      dateFilter: body.dateFilter,
+      urls: body.urls,
+      tenantId: tenantContext.tenantId, // Add tenant context
+    });
+
+    await newFeed.save();
+    
+    // Increment usage counter
+    try {
+      await incrementUsage(tenantContext.tenantId, 'feeds', 1);
+    } catch (usageError) {
+      console.error('Failed to increment usage counter:', usageError);
+      // Don't fail the feed creation if usage tracking fails
+    }
+    
+    return NextResponse.json({ success: true, feed: newFeed }, { status: 201 });
+  } catch (error) {
+    console.error("Erreur POST /api/feeds:", error);
+    // Temporarily return the full error message for debugging
+    return NextResponse.json({ success: false, error: error.message || "Erreur serveur inconnue" }, { status: 500 });
+  }
+});
+
+/* -------- DELETE: supprimer un feed -------- */
+export const DELETE = withTenantContext(async function(request) {
+  try {
+    // Verify authentication
+    const authResult = await verifyAuth(request);
+    const authError = createAuthResponse(authResult);
+    if (authError) return authError;
+    
+    const { tenantContext } = request;
+    
+    await dbConnect();
+    const { id } = await request.json();
+    await Feed.deleteOne({ id, tenantId: tenantContext.tenantId });
+    return NextResponse.json({ success: true }, { status: 200 });
+  } catch (error) {
+    console.error("Erreur DELETE /api/feeds:", error);
+    return NextResponse.json({ success: false, error: "Erreur serveur" }, { status: 500 });
+  }
+});
