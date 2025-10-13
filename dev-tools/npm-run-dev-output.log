@@ -18506,3 +18506,949 @@ Erreur API collections POST: MongoServerError: E11000 duplicate key error collec
 [withTenantContext] tenantContext: { tenantId: null, organization: null, source: 'default' }
 [withTenantContext] request.url: http://localhost:3000/api/organizations
  GET /api/organizations 200 in 201ms
+ GET /dashboard 200 in 1107ms
+[withTenantContext] tenantContext: {
+  tenantId: new ObjectId('68e8134fff25bd491037c517'),
+  organization: {
+    settings: {
+      branding: [Object],
+      allowMemberInvites: true,
+      requireApproval: false,
+      allowPublicCollections: false,
+      allowTeamCreation: true,
+      defaultRole: 'member',
+      maxMembers: 100
+    },
+    quotas: {
+      maxUsers: 100,
+      maxTeams: 20,
+      maxCollections: 500,
+      maxFeeds: 100,
+      articlesPerDay: 10000,
+      storageGB: 50,
+      apiCallsPerDay: 100000
+    },
+    usage: {
+      usersCount: 1,
+      teamsCount: 0,
+      collectionsCount: 2,
+      feedsCount: 2,
+      articlesToday: 0,
+      storageUsedMB: 0,
+      apiCallsToday: 0
+    },
+    _id: new ObjectId('68e8134fff25bd491037c517'),
+    tenantId: 'covea',
+    name: 'covea',
+    description: '',
+    subdomain: 'covea',
+    owner: new ObjectId('68995b56b6ca3ae4c05b30e7'),
+    admins: [ new ObjectId('68995b56b6ca3ae4c05b30e7') ],
+    subscriptionStatus: 'inactive',
+    subscriptionPlan: 'free',
+    status: 'active',
+    tags: [],
+    lastActivity: 2025-10-13T21:45:46.321Z,
+    createdAt: 2025-10-09T19:55:59.151Z,
+    updatedAt: 2025-10-13T21:45:46.322Z,
+    __v: 0,
+    hasReachedQuotas: false,
+    isActive: true,
+    id: '68e8134fff25bd491037c517'
+  },
+  source: 'jwt'
+}
+[withTenantContext] request.url: http://localhost:3000/api/feeds
+ GET /api/feeds 200 in 727ms
+ GET /api/auth/me 200 in 725ms
+ GET /api/familles-achat 200 in 824ms
+[withTenantContext] tenantContext: {
+  tenantId: new ObjectId('68e8134fff25bd491037c517'),
+  organization: {
+    settings: {
+      branding: [Object],
+      allowMemberInvites: true,
+      requireApproval: false,
+      allowPublicCollections: false,
+      allowTeamCreation: true,
+      defaultRole: 'member',
+      maxMembers: 100
+    },
+    quotas: {
+      maxUsers: 100,
+      maxTeams: 20,
+      maxCollections: 500,
+      maxFeeds: 100,
+      articlesPerDay: 10000,
+      storageGB: 50,
+      apiCallsPerDay: 100000
+    },
+    usage: {
+      usersCount: 1,
+      teamsCount: 0,
+      collectionsCount: 2,
+      feedsCount: 2,
+      articlesToday: 0,
+      storageUsedMB: 0,
+      apiCallsToday: 0
+    },
+    _id: new ObjectId('68e8134fff25bd491037c517'),
+    tenantId: 'covea',
+    name: 'covea',
+    description: '',
+    subdomain: 'covea',
+    owner: new ObjectId('68995b56b6ca3ae4c05b30e7'),
+    admins: [ new ObjectId('68995b56b6ca3ae4c05b30e7') ],
+    subscriptionStatus: 'inactive',
+    subscriptionPlan: 'free',
+    status: 'active',
+    tags: [],
+    lastActivity: 2025-10-13T21:45:46.321Z,
+    createdAt: 2025-10-09T19:55:59.151Z,
+    updatedAt: 2025-10-13T21:45:46.322Z,
+    __v: 0,
+    hasReachedQuotas: false,
+    isActive: true,
+    id: '68e8134fff25bd491037c517'
+  },
+  source: 'jwt'
+}
+[withTenantContext] request.url: http://localhost:3000/api/feeds
+ GET /api/feeds 200 in 465ms
+ ○ Compiling /api/organizations/by-tenant/[tenantId] ...
+ ✓ Compiled /api/organizations/by-tenant/[tenantId] in 1375ms (657 modules)
+(node:20784) [MONGOOSE] Warning: Duplicate schema index on {"retentionUntil":1} found. This is often due to declaring an index using both "index: true" and "schema.index()". Please remove the duplicate index definition.
+[withTenantContext] tenantContext: {
+  tenantId: new ObjectId('68e8134fff25bd491037c517'),
+  organization: {
+    settings: {
+      branding: [Object],
+      allowMemberInvites: true,
+      requireApproval: false,
+      allowPublicCollections: false,
+      allowTeamCreation: true,
+      defaultRole: 'member',
+      maxMembers: 100
+    },
+    quotas: {
+      maxUsers: 100,
+      maxTeams: 20,
+      maxCollections: 500,
+      maxFeeds: 100,
+      articlesPerDay: 10000,
+      storageGB: 50,
+      apiCallsPerDay: 100000
+    },
+    usage: {
+      usersCount: 1,
+      teamsCount: 0,
+      collectionsCount: 2,
+      feedsCount: 2,
+      articlesToday: 0,
+      storageUsedMB: 0,
+      apiCallsToday: 0
+    },
+    _id: new ObjectId('68e8134fff25bd491037c517'),
+    tenantId: 'covea',
+    name: 'covea',
+    description: '',
+    subdomain: 'covea',
+    owner: new ObjectId('68995b56b6ca3ae4c05b30e7'),
+    admins: [ new ObjectId('68995b56b6ca3ae4c05b30e7') ],
+    subscriptionStatus: 'inactive',
+    subscriptionPlan: 'free',
+    status: 'active',
+    tags: [],
+    lastActivity: 2025-10-13T21:45:46.321Z,
+    createdAt: 2025-10-09T19:55:59.151Z,
+    updatedAt: 2025-10-13T21:45:46.322Z,
+    __v: 0,
+    hasReachedQuotas: false,
+    isActive: true,
+    id: '68e8134fff25bd491037c517'
+  },
+  source: 'jwt'
+}
+[withTenantContext] request.url: http://localhost:3000/api/collections
+ GET /api/auth/me 200 in 2568ms
+ GET /api/collections 200 in 2690ms
+ GET /api/familles-achat 200 in 2621ms
+ GET /api/organizations/by-tenant/covea 200 in 2937ms
+ ○ Compiling /api/notifications ...
+ ⨯ Failed to generate static paths for /api/organizations/by-tenant/[tenantId]:
+SyntaxError: Unexpected end of JSON input
+    at JSON.parse (<anonymous>)
+    at loadManifest (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-manifest.js:36:25)
+    at getMaybePagePath (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js:57:59)
+    at getPagePath (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js:92:22)
+    at requirePage (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js:99:22)
+    at C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js:103:84
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async loadComponentsImpl (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js:103:26)
+    at async Object.loadStaticPaths (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\dev\static-paths-worker.js:23:24) {
+  type: 'SyntaxError'
+}
+ ✓ Compiled /api/notifications in 741ms (660 modules)
+(node:20784) [MONGOOSE] Warning: Duplicate schema index on {"retentionUntil":1} found. This is often due to declaring an index using both "index: true" and "schema.index()". Please remove the duplicate index definition.
+[withTenantContext] tenantContext: {
+  tenantId: new ObjectId('68e8134fff25bd491037c517'),
+  organization: {
+    settings: {
+      branding: [Object],
+      allowMemberInvites: true,
+      requireApproval: false,
+      allowPublicCollections: false,
+      allowTeamCreation: true,
+      defaultRole: 'member',
+      maxMembers: 100
+    },
+    quotas: {
+      maxUsers: 100,
+      maxTeams: 20,
+      maxCollections: 500,
+      maxFeeds: 100,
+      articlesPerDay: 10000,
+      storageGB: 50,
+      apiCallsPerDay: 100000
+    },
+    usage: {
+      usersCount: 1,
+      teamsCount: 0,
+      collectionsCount: 2,
+      feedsCount: 2,
+      articlesToday: 0,
+      storageUsedMB: 0,
+      apiCallsToday: 0
+    },
+    _id: new ObjectId('68e8134fff25bd491037c517'),
+    tenantId: 'covea',
+    name: 'covea',
+    description: '',
+    subdomain: 'covea',
+    owner: new ObjectId('68995b56b6ca3ae4c05b30e7'),
+    admins: [ new ObjectId('68995b56b6ca3ae4c05b30e7') ],
+    subscriptionStatus: 'inactive',
+    subscriptionPlan: 'free',
+    status: 'active',
+    tags: [],
+    lastActivity: 2025-10-13T21:45:46.321Z,
+    createdAt: 2025-10-09T19:55:59.151Z,
+    updatedAt: 2025-10-13T21:45:46.322Z,
+    __v: 0,
+    hasReachedQuotas: false,
+    isActive: true,
+    id: '68e8134fff25bd491037c517'
+  },
+  source: 'jwt'
+}
+[withTenantContext] request.url: http://localhost:3000/api/collections
+[withTenantContext] tenantContext: {
+  tenantId: new ObjectId('68e8134fff25bd491037c517'),
+  organization: {
+    settings: {
+      branding: [Object],
+      allowMemberInvites: true,
+      requireApproval: false,
+      allowPublicCollections: false,
+      allowTeamCreation: true,
+      defaultRole: 'member',
+      maxMembers: 100
+    },
+    quotas: {
+      maxUsers: 100,
+      maxTeams: 20,
+      maxCollections: 500,
+      maxFeeds: 100,
+      articlesPerDay: 10000,
+      storageGB: 50,
+      apiCallsPerDay: 100000
+    },
+    usage: {
+      usersCount: 1,
+      teamsCount: 0,
+      collectionsCount: 2,
+      feedsCount: 2,
+      articlesToday: 0,
+      storageUsedMB: 0,
+      apiCallsToday: 0
+    },
+    _id: new ObjectId('68e8134fff25bd491037c517'),
+    tenantId: 'covea',
+    name: 'covea',
+    description: '',
+    subdomain: 'covea',
+    owner: new ObjectId('68995b56b6ca3ae4c05b30e7'),
+    admins: [ new ObjectId('68995b56b6ca3ae4c05b30e7') ],
+    subscriptionStatus: 'inactive',
+    subscriptionPlan: 'free',
+    status: 'active',
+    tags: [],
+    lastActivity: 2025-10-13T21:45:46.321Z,
+    createdAt: 2025-10-09T19:55:59.151Z,
+    updatedAt: 2025-10-13T21:45:46.322Z,
+    __v: 0,
+    hasReachedQuotas: false,
+    isActive: true,
+    id: '68e8134fff25bd491037c517'
+  },
+  source: 'jwt'
+}
+[withTenantContext] request.url: http://localhost:3000/api/feeds
+ GET /api/auth/me 200 in 2062ms
+ GET /api/feeds 200 in 2120ms
+ GET /api/collections 200 in 2136ms
+ GET /api/familles-achat 200 in 2139ms
+[withTenantContext] tenantContext: {
+  tenantId: new ObjectId('68e8134fff25bd491037c517'),
+  organization: {
+    settings: {
+      branding: [Object],
+      allowMemberInvites: true,
+      requireApproval: false,
+      allowPublicCollections: false,
+      allowTeamCreation: true,
+      defaultRole: 'member',
+      maxMembers: 100
+    },
+    quotas: {
+      maxUsers: 100,
+      maxTeams: 20,
+      maxCollections: 500,
+      maxFeeds: 100,
+      articlesPerDay: 10000,
+      storageGB: 50,
+      apiCallsPerDay: 100000
+    },
+    usage: {
+      usersCount: 1,
+      teamsCount: 0,
+      collectionsCount: 2,
+      feedsCount: 2,
+      articlesToday: 0,
+      storageUsedMB: 0,
+      apiCallsToday: 0
+    },
+    _id: new ObjectId('68e8134fff25bd491037c517'),
+    tenantId: 'covea',
+    name: 'covea',
+    description: '',
+    subdomain: 'covea',
+    owner: new ObjectId('68995b56b6ca3ae4c05b30e7'),
+    admins: [ new ObjectId('68995b56b6ca3ae4c05b30e7') ],
+    subscriptionStatus: 'inactive',
+    subscriptionPlan: 'free',
+    status: 'active',
+    tags: [],
+    lastActivity: 2025-10-13T21:45:46.321Z,
+    createdAt: 2025-10-09T19:55:59.151Z,
+    updatedAt: 2025-10-13T21:45:46.322Z,
+    __v: 0,
+    hasReachedQuotas: false,
+    isActive: true,
+    id: '68e8134fff25bd491037c517'
+  },
+  source: 'jwt'
+}
+[withTenantContext] request.url: http://localhost:3000/api/notifications
+[API notifications] Fetching notifications for user: 68995b56b6ca3ae4c05b30e7
+[API notifications] Found notifications: { total: 0, unread: 0, queryTime: '44ms', notificationIds: [] }
+ GET /api/notifications 200 in 2417ms
+ GET /api/auth/me 200 in 560ms
+[withTenantContext] tenantContext: {
+  tenantId: new ObjectId('68e8134fff25bd491037c517'),
+  organization: {
+    settings: {
+      branding: [Object],
+      allowMemberInvites: true,
+      requireApproval: false,
+      allowPublicCollections: false,
+      allowTeamCreation: true,
+      defaultRole: 'member',
+      maxMembers: 100
+    },
+    quotas: {
+      maxUsers: 100,
+      maxTeams: 20,
+      maxCollections: 500,
+      maxFeeds: 100,
+      articlesPerDay: 10000,
+      storageGB: 50,
+      apiCallsPerDay: 100000
+    },
+    usage: {
+      usersCount: 1,
+      teamsCount: 0,
+      collectionsCount: 2,
+      feedsCount: 2,
+      articlesToday: 0,
+      storageUsedMB: 0,
+      apiCallsToday: 0
+    },
+    _id: new ObjectId('68e8134fff25bd491037c517'),
+    tenantId: 'covea',
+    name: 'covea',
+    description: '',
+    subdomain: 'covea',
+    owner: new ObjectId('68995b56b6ca3ae4c05b30e7'),
+    admins: [ new ObjectId('68995b56b6ca3ae4c05b30e7') ],
+    subscriptionStatus: 'inactive',
+    subscriptionPlan: 'free',
+    status: 'active',
+    tags: [],
+    lastActivity: 2025-10-13T21:45:46.321Z,
+    createdAt: 2025-10-09T19:55:59.151Z,
+    updatedAt: 2025-10-13T21:45:46.322Z,
+    __v: 0,
+    hasReachedQuotas: false,
+    isActive: true,
+    id: '68e8134fff25bd491037c517'
+  },
+  source: 'jwt'
+}
+[withTenantContext] request.url: http://localhost:3000/api/feeds
+[withTenantContext] tenantContext: {
+  tenantId: new ObjectId('68e8134fff25bd491037c517'),
+  organization: {
+    settings: {
+      branding: [Object],
+      allowMemberInvites: true,
+      requireApproval: false,
+      allowPublicCollections: false,
+      allowTeamCreation: true,
+      defaultRole: 'member',
+      maxMembers: 100
+    },
+    quotas: {
+      maxUsers: 100,
+      maxTeams: 20,
+      maxCollections: 500,
+      maxFeeds: 100,
+      articlesPerDay: 10000,
+      storageGB: 50,
+      apiCallsPerDay: 100000
+    },
+    usage: {
+      usersCount: 1,
+      teamsCount: 0,
+      collectionsCount: 2,
+      feedsCount: 2,
+      articlesToday: 0,
+      storageUsedMB: 0,
+      apiCallsToday: 0
+    },
+    _id: new ObjectId('68e8134fff25bd491037c517'),
+    tenantId: 'covea',
+    name: 'covea',
+    description: '',
+    subdomain: 'covea',
+    owner: new ObjectId('68995b56b6ca3ae4c05b30e7'),
+    admins: [ new ObjectId('68995b56b6ca3ae4c05b30e7') ],
+    subscriptionStatus: 'inactive',
+    subscriptionPlan: 'free',
+    status: 'active',
+    tags: [],
+    lastActivity: 2025-10-13T21:45:46.321Z,
+    createdAt: 2025-10-09T19:55:59.151Z,
+    updatedAt: 2025-10-13T21:45:46.322Z,
+    __v: 0,
+    hasReachedQuotas: false,
+    isActive: true,
+    id: '68e8134fff25bd491037c517'
+  },
+  source: 'jwt'
+}
+[withTenantContext] request.url: http://localhost:3000/api/collections
+ GET /api/feeds 200 in 598ms
+ GET /api/collections 200 in 597ms
+ GET /api/familles-achat 200 in 602ms
+[withTenantContext] tenantContext: {
+  tenantId: new ObjectId('68e8134fff25bd491037c517'),
+  organization: {
+    settings: {
+      branding: [Object],
+      allowMemberInvites: true,
+      requireApproval: false,
+      allowPublicCollections: false,
+      allowTeamCreation: true,
+      defaultRole: 'member',
+      maxMembers: 100
+    },
+    quotas: {
+      maxUsers: 100,
+      maxTeams: 20,
+      maxCollections: 500,
+      maxFeeds: 100,
+      articlesPerDay: 10000,
+      storageGB: 50,
+      apiCallsPerDay: 100000
+    },
+    usage: {
+      usersCount: 1,
+      teamsCount: 0,
+      collectionsCount: 2,
+      feedsCount: 2,
+      articlesToday: 0,
+      storageUsedMB: 0,
+      apiCallsToday: 0
+    },
+    _id: new ObjectId('68e8134fff25bd491037c517'),
+    tenantId: 'covea',
+    name: 'covea',
+    description: '',
+    subdomain: 'covea',
+    owner: new ObjectId('68995b56b6ca3ae4c05b30e7'),
+    admins: [ new ObjectId('68995b56b6ca3ae4c05b30e7') ],
+    subscriptionStatus: 'inactive',
+    subscriptionPlan: 'free',
+    status: 'active',
+    tags: [],
+    lastActivity: 2025-10-13T21:45:46.321Z,
+    createdAt: 2025-10-09T19:55:59.151Z,
+    updatedAt: 2025-10-13T21:45:46.322Z,
+    __v: 0,
+    hasReachedQuotas: false,
+    isActive: true,
+    id: '68e8134fff25bd491037c517'
+  },
+  source: 'jwt'
+}
+[withTenantContext] request.url: http://localhost:3000/api/feeds
+ GET /api/feeds 200 in 293ms
+[withTenantContext] tenantContext: {
+  tenantId: new ObjectId('68e8134fff25bd491037c517'),
+  organization: {
+    settings: {
+      branding: [Object],
+      allowMemberInvites: true,
+      requireApproval: false,
+      allowPublicCollections: false,
+      allowTeamCreation: true,
+      defaultRole: 'member',
+      maxMembers: 100
+    },
+    quotas: {
+      maxUsers: 100,
+      maxTeams: 20,
+      maxCollections: 500,
+      maxFeeds: 100,
+      articlesPerDay: 10000,
+      storageGB: 50,
+      apiCallsPerDay: 100000
+    },
+    usage: {
+      usersCount: 1,
+      teamsCount: 0,
+      collectionsCount: 2,
+      feedsCount: 2,
+      articlesToday: 0,
+      storageUsedMB: 0,
+      apiCallsToday: 0
+    },
+    _id: new ObjectId('68e8134fff25bd491037c517'),
+    tenantId: 'covea',
+    name: 'covea',
+    description: '',
+    subdomain: 'covea',
+    owner: new ObjectId('68995b56b6ca3ae4c05b30e7'),
+    admins: [ new ObjectId('68995b56b6ca3ae4c05b30e7') ],
+    subscriptionStatus: 'inactive',
+    subscriptionPlan: 'free',
+    status: 'active',
+    tags: [],
+    lastActivity: 2025-10-13T21:45:46.321Z,
+    createdAt: 2025-10-09T19:55:59.151Z,
+    updatedAt: 2025-10-13T21:45:46.322Z,
+    __v: 0,
+    hasReachedQuotas: false,
+    isActive: true,
+    id: '68e8134fff25bd491037c517'
+  },
+  source: 'jwt'
+}
+[withTenantContext] request.url: http://localhost:3000/api/collections
+ GET /api/collections 200 in 336ms
+ GET /api/familles-achat 200 in 289ms
+[withTenantContext] tenantContext: {
+  tenantId: new ObjectId('68e8134fff25bd491037c517'),
+  organization: {
+    settings: {
+      branding: [Object],
+      allowMemberInvites: true,
+      requireApproval: false,
+      allowPublicCollections: false,
+      allowTeamCreation: true,
+      defaultRole: 'member',
+      maxMembers: 100
+    },
+    quotas: {
+      maxUsers: 100,
+      maxTeams: 20,
+      maxCollections: 500,
+      maxFeeds: 100,
+      articlesPerDay: 10000,
+      storageGB: 50,
+      apiCallsPerDay: 100000
+    },
+    usage: {
+      usersCount: 1,
+      teamsCount: 0,
+      collectionsCount: 2,
+      feedsCount: 2,
+      articlesToday: 0,
+      storageUsedMB: 0,
+      apiCallsToday: 0
+    },
+    _id: new ObjectId('68e8134fff25bd491037c517'),
+    tenantId: 'covea',
+    name: 'covea',
+    description: '',
+    subdomain: 'covea',
+    owner: new ObjectId('68995b56b6ca3ae4c05b30e7'),
+    admins: [ new ObjectId('68995b56b6ca3ae4c05b30e7') ],
+    subscriptionStatus: 'inactive',
+    subscriptionPlan: 'free',
+    status: 'active',
+    tags: [],
+    lastActivity: 2025-10-13T21:45:46.321Z,
+    createdAt: 2025-10-09T19:55:59.151Z,
+    updatedAt: 2025-10-13T21:45:46.322Z,
+    __v: 0,
+    hasReachedQuotas: false,
+    isActive: true,
+    id: '68e8134fff25bd491037c517'
+  },
+  source: 'jwt'
+}
+[withTenantContext] request.url: http://localhost:3000/api/collections
+ GET /api/collections 200 in 138ms
+(node:29368) [MONGOOSE] Warning: Duplicate schema index on {"retentionUntil":1} found. This is often due to declaring an index using both "index: true" and "schema.index()". Please remove the duplicate index definition.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET /api/organizations/by-tenant/covea 200 in 2495ms
+[withTenantContext] tenantContext: {
+  tenantId: new ObjectId('68e8134fff25bd491037c517'),
+  organization: {
+    settings: {
+      branding: [Object],
+      allowMemberInvites: true,
+      requireApproval: false,
+      allowPublicCollections: false,
+      allowTeamCreation: true,
+      defaultRole: 'member',
+      maxMembers: 100
+    },
+    quotas: {
+      maxUsers: 100,
+      maxTeams: 20,
+      maxCollections: 500,
+      maxFeeds: 100,
+      articlesPerDay: 10000,
+      storageGB: 50,
+      apiCallsPerDay: 100000
+    },
+    usage: {
+      usersCount: 1,
+      teamsCount: 0,
+      collectionsCount: 2,
+      feedsCount: 2,
+      articlesToday: 0,
+      storageUsedMB: 0,
+      apiCallsToday: 0
+    },
+    _id: new ObjectId('68e8134fff25bd491037c517'),
+    tenantId: 'covea',
+    name: 'covea',
+    description: '',
+    subdomain: 'covea',
+    owner: new ObjectId('68995b56b6ca3ae4c05b30e7'),
+    admins: [ new ObjectId('68995b56b6ca3ae4c05b30e7') ],
+    subscriptionStatus: 'inactive',
+    subscriptionPlan: 'free',
+    status: 'active',
+    tags: [],
+    lastActivity: 2025-10-13T21:45:46.321Z,
+    createdAt: 2025-10-09T19:55:59.151Z,
+    updatedAt: 2025-10-13T21:45:46.322Z,
+    __v: 0,
+    hasReachedQuotas: false,
+    isActive: true,
+    id: '68e8134fff25bd491037c517'
+  },
+  source: 'jwt'
+}
+[withTenantContext] request.url: http://localhost:3000/api/feeds
+ GET /api/feeds 200 in 249ms
+ GET /api/familles-achat 200 in 329ms
+[withTenantContext] tenantContext: {
+  tenantId: new ObjectId('68e8134fff25bd491037c517'),
+  organization: {
+    settings: {
+      branding: [Object],
+      allowMemberInvites: true,
+      requireApproval: false,
+      allowPublicCollections: false,
+      allowTeamCreation: true,
+      defaultRole: 'member',
+      maxMembers: 100
+    },
+    quotas: {
+      maxUsers: 100,
+      maxTeams: 20,
+      maxCollections: 500,
+      maxFeeds: 100,
+      articlesPerDay: 10000,
+      storageGB: 50,
+      apiCallsPerDay: 100000
+    },
+    usage: {
+      usersCount: 1,
+      teamsCount: 0,
+      collectionsCount: 2,
+      feedsCount: 2,
+      articlesToday: 0,
+      storageUsedMB: 0,
+      apiCallsToday: 0
+    },
+    _id: new ObjectId('68e8134fff25bd491037c517'),
+    tenantId: 'covea',
+    name: 'covea',
+    description: '',
+    subdomain: 'covea',
+    owner: new ObjectId('68995b56b6ca3ae4c05b30e7'),
+    admins: [ new ObjectId('68995b56b6ca3ae4c05b30e7') ],
+    subscriptionStatus: 'inactive',
+    subscriptionPlan: 'free',
+    status: 'active',
+    tags: [],
+    lastActivity: 2025-10-13T21:45:46.321Z,
+    createdAt: 2025-10-09T19:55:59.151Z,
+    updatedAt: 2025-10-13T21:45:46.322Z,
+    __v: 0,
+    hasReachedQuotas: false,
+    isActive: true,
+    id: '68e8134fff25bd491037c517'
+  },
+  source: 'jwt'
+}
+[withTenantContext] request.url: http://localhost:3000/api/collections
+ GET /api/collections 200 in 171ms
+ ○ Compiling /admin/organization/settings ...
+ ✓ Compiled /admin/organization/settings in 4.8s (1299 modules)
+ ○ Compiling /admin/organization/users ...
+ ✓ Compiled /admin/organization/users in 4.1s (1344 modules)
+ ○ Compiling /api/admin/organization/users ...
+ ✓ Compiled /api/admin/organization/users in 739ms (703 modules)
+[API /api/admin/organization/users] Auth token found, length: 240
+[API /api/admin/organization/users] Token preview: eyJ1c2VySWQiOiI2ODk5NWI1NmI2Y2EzYWU0YzA1YjMwZTciLC...
+[API /api/admin/organization/users] Token parts count: 1
+[API /api/admin/organization/users] Full token data: {
+  userId: '68995b56b6ca3ae4c05b30e7',
+  email: 'test@achatnews.com',
+  role: 'admin',
+  organizationRole: 'owner',
+  tenantId: 'covea',
+  timestamp: 1760387976551,
+  expiresAt: 1760474376551
+}
+[API /api/admin/organization/users] Final user data: {
+  userId: '68995b56b6ca3ae4c05b30e7',
+  role: 'admin',
+  organizationRole: 'owner'
+}
+[API /api/admin/organization/users] Access check: {
+  isSuperadmin: false,
+  isOrgAdmin: true,
+  userRole: 'admin',
+  organizationRole: 'owner',
+  hasAccess: true
+}
+[API /api/admin/organization/users] Authentication successful for user: admin
+[API /api/admin/organization/users] Org admin tenantId: { tenantId: 'covea', type: 'string', length: 5 }
+[API /api/admin/organization/users] Looking for organization by tenantId field: covea
+[API /api/admin/organization/users] Organization found: Yes
+[API /api/admin/organization/users] Fetched users: { tenantId: 'covea', organizationName: 'covea', userCount: 5 }
+ GET /api/admin/organization/users 200 in 1079ms
+[API /api/admin/organization/users] Auth token found, length: 240
+[API /api/admin/organization/users] Token preview: eyJ1c2VySWQiOiI2ODk5NWI1NmI2Y2EzYWU0YzA1YjMwZTciLC...
+[API /api/admin/organization/users] Token parts count: 1
+[API /api/admin/organization/users] Full token data: {
+  userId: '68995b56b6ca3ae4c05b30e7',
+  email: 'test@achatnews.com',
+  role: 'admin',
+  organizationRole: 'owner',
+  tenantId: 'covea',
+  timestamp: 1760387976551,
+  expiresAt: 1760474376551
+}
+[API /api/admin/organization/users] Final user data: {
+  userId: '68995b56b6ca3ae4c05b30e7',
+  role: 'admin',
+  organizationRole: 'owner'
+}
+[API /api/admin/organization/users] Access check: {
+  isSuperadmin: false,
+  isOrgAdmin: true,
+  userRole: 'admin',
+  organizationRole: 'owner',
+  hasAccess: true
+}
+[API /api/admin/organization/users] Authentication successful for user: admin
+[API /api/admin/organization/users] Org admin tenantId: { tenantId: 'covea', type: 'string', length: 5 }
+[API /api/admin/organization/users] Looking for organization by tenantId field: covea
+[API /api/admin/organization/users] Organization found: Yes
+[API /api/admin/organization/users] Fetched users: { tenantId: 'covea', organizationName: 'covea', userCount: 5 }
+ GET /api/admin/organization/users 200 in 232ms
+ ○ Compiling /_not-found ...
+ ✓ Compiled /_not-found in 545ms (610 modules)
+ ⨯ TypeError: Cannot read properties of undefined (reading 'clientModules')
+    at C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:39:25703
+    at C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\lib\trace\tracer.js:191:62
+    at C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\lib\trace\tracer.js:140:36
+    at NoopContextManager.with (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:7062)
+    at ContextAPI.with (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:518)
+    at NoopTracer.startActiveSpan (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:18093)
+    at ProxyTracer.startActiveSpan (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:18854)
+    at C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\lib\trace\tracer.js:122:103
+    at NoopContextManager.with (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:7062)
+    at ContextAPI.with (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\compiled\@opentelemetry\api\index.js:1:518)
+    at NextTracerImpl.trace (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\lib\trace\tracer.js:122:28)
+    at C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\lib\trace\tracer.js:191:31
+    at r3 (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\compiled\next-server\app-page.runtime.dev.js:41:1678)
+    at async doRender (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\base-server.js:1427:30)
+    at async cacheEntry.responseCache.get.routeKind (C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\base-server.js:1588:28)
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 4.8s (1479 modules)
+ GET /admin/organization/users 500 in 11745ms
+ GET /organizations 404 in 1432ms
+ GET /dashboard 404 in 1430ms
+ GET /_next/static/css/app/layout.css?v=1760393530364 404 in 318ms
+ GET /_next/static/css/app/layout.css?v=1760393530363 404 in 352ms
+ GET /_next/static/chunks/main-app.js?v=1760393530363 404 in 553ms
+ GET /_next/static/chunks/main-app.js?v=1760393530364 404 in 487ms
+ GET /_next/static/chunks/app-pages-internals.js 404 in 539ms
+ GET /_next/static/chunks/app-pages-internals.js 404 in 533ms
+ GET /_next/static/chunks/app/not-found.js 404 in 478ms
+ GET /_next/static/chunks/app/not-found.js 404 in 428ms
+ GET /_next/static/chunks/app/layout.js 404 in 365ms
+ GET /_next/static/chunks/app/error.js 404 in 249ms
+ GET /_next/static/chunks/app/layout.js 404 in 210ms
+ GET /_next/static/chunks/app/error.js 404 in 205ms
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, lstat 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\api\organizations'
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving '../../../../.next/server/app/api/organizations/route' in C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server for build dependencies doesn't lead to expected result 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\api\organizations\route.js', but to 'Error: Can't resolve '../../../../.next/server/app/api/organizations/route' in 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ../../../../.next/server/app/api/organizations/route (expected C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\api\organizations\route.js)
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\utils.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\handle-externals.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\handle-externals.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w>  at resolve commonjs C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-swc-loader.js
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, lstat 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\vendor-chunks\get-nonce.js'
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/get-nonce' in C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server for build dependencies doesn't lead to expected result 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\vendor-chunks\get-nonce.js', but to 'Error: Can't resolve './vendor-chunks/get-nonce' in 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/get-nonce (expected C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\vendor-chunks\get-nonce.js)
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\webpack-runtime.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\_not-found\page.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\_not-found\page.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\utils.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at resolve commonjs C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/clsx' in C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server for build dependencies doesn't lead to expected result 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\vendor-chunks\clsx.js', but to 'Error: Can't resolve './vendor-chunks/clsx' in 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/clsx (expected C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\vendor-chunks\clsx.js)
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\webpack-runtime.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\_not-found\page.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\_not-found\page.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\utils.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at resolve commonjs C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/react-style-singleton' in C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server for build dependencies doesn't lead to expected result 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\vendor-chunks\react-style-singleton.js', but to 'Error: Can't resolve './vendor-chunks/react-style-singleton' in 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/react-style-singleton (expected C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\vendor-chunks\react-style-singleton.js)
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\webpack-runtime.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\_not-found\page.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\_not-found\page.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\utils.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at resolve commonjs C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving './vendor-chunks/class-variance-authority' in C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server for build dependencies doesn't lead to expected result 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\vendor-chunks\class-variance-authority.js', but to 'Error: Can't resolve './vendor-chunks/class-variance-authority' in 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ./vendor-chunks/class-variance-authority (expected C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\vendor-chunks\class-variance-authority.js)
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\webpack-runtime.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\webpack-runtime.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\_not-found\page.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\_not-found\page.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\utils.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at resolve commonjs C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+   Reload env: .env.local
+ ○ Compiling /_not-found ...
+ ✓ Compiled /_not-found in 2.3s (1517 modules)
+ ⚠ Fast Refresh had to perform a full reload due to a runtime error.
+ GET /_next/static/webpack/97646be51c2511e9.webpack.hot-update.json 404 in 2135ms
+ GET /admin/organization/users 404 in 270ms
+ GET /_next/static/css/app/layout.css?v=1760393663566 404 in 259ms
+ GET /_next/static/chunks/main-app.js?v=1760393663566 404 in 353ms
+ GET /_next/static/chunks/app-pages-internals.js 404 in 324ms
+ GET /_next/static/chunks/app/not-found.js 404 in 282ms
+ GET /_next/static/chunks/app/layout.js 404 in 182ms
+ GET /_next/static/chunks/app/error.js 404 in 169ms
+ GET /admin/organization/users 404 in 340ms
+ GET /_next/static/css/app/layout.css?v=1760393672467 404 in 565ms
+ GET /_next/static/chunks/app/not-found.js 404 in 550ms
+ GET /_next/static/chunks/main-app.js?v=1760393672467 404 in 542ms
+ GET /_next/static/chunks/app-pages-internals.js 404 in 533ms
+ GET /_next/static/chunks/app/layout.js 404 in 514ms
+ GET /_next/static/chunks/app/error.js 404 in 478ms
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving '../../../../.next/server/app/api/organizations/route' in C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server for build dependencies doesn't lead to expected result 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\api\organizations\route.js', but to 'Error: Can't resolve '../../../../.next/server/app/api/organizations/route' in 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ../../../../.next/server/app/api/organizations/route (expected C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\api\organizations\route.js)
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\utils.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at resolve commonjs C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, lstat 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\api\organizations'
+ ✓ Compiled in 46s (1457 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, lstat 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\api\organizations\route.js'
+<w> [webpack.cache.PackFileCacheStrategy/webpack.FileSystemInfo] Resolving '../../../../.next/server/app/api/organizations/route' in C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server for build dependencies doesn't lead to expected result 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\api\organizations\route.js', but to 'Error: Can't resolve '../../../../.next/server/app/api/organizations/route' in 'C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server'' instead. Resolving dependencies are ignored for this path.
+<w>  at resolve commonjs file ../../../../.next/server/app/api/organizations/route (expected C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\.next\server\app\api\organizations\route.js)
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\require.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\server\load-components.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\utils.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\utils.js
+<w>  at file dependencies C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at file C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+<w>  at resolve commonjs C:\Users\Administrator\Desktop\NodeJS Workspace\unicorn_achat\node_modules\next\dist\build\webpack\loaders\next-route-loader\index.js
+^C
