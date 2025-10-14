@@ -10,12 +10,12 @@ export const fetchCache = 'force-no-store';
 
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { dbConnect } from '../../../lib/mongodb.js';
-import User from '../../../models/User.js';
+import { dbConnect } from '@/lib/mongodb';
+import User from '@/models/User';
 
 export async function GET(request) {
   try {
-    const cookieStore = await cookies();
+    const cookieStore = cookies();
     const token = cookieStore.get('auth-token');
 
     if (!token) {
@@ -26,8 +26,9 @@ export async function GET(request) {
     }
 
     try {
-      // Décoder le token
-      const tokenData = JSON.parse(atob(token.value));
+      // Décoder le token (base64)
+      const decoded = Buffer.from(token.value, 'base64').toString('utf-8');
+      const tokenData = JSON.parse(decoded);
       
       // Vérifier l'expiration
       if (Date.now() > tokenData.expiresAt) {
