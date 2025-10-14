@@ -11,7 +11,7 @@ import { cookies } from 'next/headers';
 import { dbConnect } from '@/lib/mongodb';
 import User from '@/models/User';
 import bcrypt from 'bcryptjs';
-import { logUserLogin } from '../../../services/auditService.js';
+import { logUserLogin } from '@/services/auditService';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -46,6 +46,13 @@ export async function POST(request) {
     }
 
     // Connecter à la base de données
+    if (!process.env.MONGODB_URI) {
+      console.error('[LOGIN] MONGODB_URI missing');
+      return NextResponse.json(
+        { success: false, error: 'Database not configured' },
+        { status: 500 }
+      );
+    }
     console.log('[LOGIN] Attempting database connection...');
     await dbConnect();
     console.log('[LOGIN] Database connected successfully');
@@ -119,20 +126,19 @@ export async function POST(request) {
       // Continue with login even if audit fails
     }
 
-    // Définir le cookie de session (HttpOnly, Secure)
-    const cookieStore = cookies();
-    cookieStore.set('auth-token', token, {
+    // Définir le cookie de session (HttpOnly, Secure) via NextResponse
+    const response = NextResponse.json({
+      success: true,
+      user: sessionData
+    });
+    response.cookies.set('auth-token', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: 24 * 60 * 60, // 24h en secondes
       path: '/'
     });
-
-    return NextResponse.json({
-      success: true,
-      user: sessionData
-    });
+    return response;
 
   } catch (error) {
     console.error('[LOGIN] Erreur lors de la connexion:', {
