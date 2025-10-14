@@ -8,10 +8,14 @@
 
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { dbConnect } from '../../../lib/mongodb.js';
-import User from '../../../models/User.js';
+import { dbConnect } from '@/lib/mongodb';
+import User from '@/models/User';
 import bcrypt from 'bcryptjs';
 import { logUserLogin } from '../../../services/auditService.js';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 
 /**
  * Vérifie un mot de passe à l'aide de bcrypt
@@ -76,8 +80,8 @@ export async function POST(request) {
       loginTime: new Date().toISOString()
     };
 
-    // Créer un token de session simple
-    const token = btoa(JSON.stringify({
+    // Créer un token de session simple (base64)
+    const token = Buffer.from(JSON.stringify({
       userId: user._id.toString(),
       email: user.email,
       role: user.role,
@@ -85,7 +89,7 @@ export async function POST(request) {
       tenantId: user.tenantId,
       timestamp: Date.now(),
       expiresAt: Date.now() + (24 * 60 * 60 * 1000) // 24h
-    }));
+    })).toString('base64');
 
     // Mettre à jour lastLoginAt
     await User.findByIdAndUpdate(user._id, { lastLoginAt: new Date() });
@@ -109,7 +113,7 @@ export async function POST(request) {
     console.log('[LOGIN] Audit log created:', auditResult ? 'Success' : 'Failed');
 
     // Définir le cookie de session (HttpOnly, Secure)
-    const cookieStore = await cookies();
+    const cookieStore = cookies();
     cookieStore.set('auth-token', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
