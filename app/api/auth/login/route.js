@@ -46,7 +46,9 @@ export async function POST(request) {
     }
 
     // Connecter à la base de données
+    console.log('[LOGIN] Attempting database connection...');
     await dbConnect();
+    console.log('[LOGIN] Database connected successfully');
 
     // Rechercher l'utilisateur dans MongoDB (inclure le mot de passe)
     const user = await User.findOne({ 
@@ -94,23 +96,28 @@ export async function POST(request) {
     // Mettre à jour lastLoginAt
     await User.findByIdAndUpdate(user._id, { lastLoginAt: new Date() });
 
-    // Log user login activity
-    const requestInfo = {
-      ip: request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown',
-      userAgent: request.headers.get('user-agent') || 'unknown'
-    };
-    
-    const auditResult = await logUserLogin(
-      user._id,
-      user.tenantId,
-      {
-        loginMethod: 'email_password',
-        userAgent: requestInfo.userAgent
-      },
-      requestInfo
-    );
-    
-    console.log('[LOGIN] Audit log created:', auditResult ? 'Success' : 'Failed');
+    // Log user login activity (temporarily disabled for debugging)
+    try {
+      const requestInfo = {
+        ip: request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown',
+        userAgent: request.headers.get('user-agent') || 'unknown'
+      };
+      
+      const auditResult = await logUserLogin(
+        user._id,
+        user.tenantId,
+        {
+          loginMethod: 'email_password',
+          userAgent: requestInfo.userAgent
+        },
+        requestInfo
+      );
+      
+      console.log('[LOGIN] Audit log created:', auditResult ? 'Success' : 'Failed');
+    } catch (auditError) {
+      console.error('[LOGIN] Audit logging failed:', auditError);
+      // Continue with login even if audit fails
+    }
 
     // Définir le cookie de session (HttpOnly, Secure)
     const cookieStore = cookies();
@@ -128,7 +135,11 @@ export async function POST(request) {
     });
 
   } catch (error) {
-    console.error('Erreur lors de la connexion:', error);
+    console.error('[LOGIN] Erreur lors de la connexion:', {
+      message: error.message,
+      stack: error.stack,
+      name: error.name
+    });
     return NextResponse.json(
       { success: false, error: 'Erreur interne du serveur' },
       { status: 500 }
