@@ -46,13 +46,6 @@ export async function POST(request) {
     }
 
     // Connecter à la base de données
-    if (!process.env.MONGODB_URI) {
-      console.error('[LOGIN] MONGODB_URI missing');
-      return NextResponse.json(
-        { success: false, error: 'Database not configured' },
-        { status: 500 }
-      );
-    }
     console.log('[LOGIN] Attempting database connection...');
     await dbConnect();
     console.log('[LOGIN] Database connected successfully');

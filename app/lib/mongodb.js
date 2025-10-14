@@ -17,11 +17,15 @@ async function dbConnect() {
   }
 
   if (!cached.promise) {
-    const MONGODB_URI = process.env.MONGODB_URI;
+    // Support multiple common env var names for Mongo connection string
+    const MONGODB_URI =
+      process.env.MONGODB_URI ||
+      process.env.MONGODB_URL ||
+      process.env.DATABASE_URL;
 
     if (!MONGODB_URI) {
       throw new Error(
-        'Please define the MONGODB_URI environment variable inside .env.local'
+        'Please define the MONGODB_URI (or MONGODB_URL/DATABASE_URL) environment variable inside .env.local or Vercel project settings'
       );
     }
 
