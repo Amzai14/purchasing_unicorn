@@ -116,7 +116,7 @@ export async function POST(request) {
     const cookieStore = cookies();
     cookieStore.set('auth-token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: process.env.VERCEL_URL ? true : process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       maxAge: 24 * 60 * 60, // 24h en secondes
       path: '/'

@@ -18,7 +18,16 @@ export async function GET(request) {
     const cookieStore = cookies();
     const token = cookieStore.get('auth-token');
 
+    console.log('[AUTH/ME] Request received:', {
+      hasToken: !!token,
+      tokenValue: token ? token.value.substring(0, 20) + '...' : 'none',
+      userAgent: request.headers.get('user-agent'),
+      origin: request.headers.get('origin'),
+      host: request.headers.get('host')
+    });
+
     if (!token) {
+      console.log('[AUTH/ME] No token found in cookies');
       return NextResponse.json(
         { success: false, error: 'Non authentifié' },
         { status: 401 }
@@ -30,8 +39,17 @@ export async function GET(request) {
       const decoded = Buffer.from(token.value, 'base64').toString('utf-8');
       const tokenData = JSON.parse(decoded);
       
+      console.log('[AUTH/ME] Token decoded successfully:', {
+        userId: tokenData.userId,
+        email: tokenData.email,
+        expiresAt: tokenData.expiresAt,
+        currentTime: Date.now(),
+        isExpired: Date.now() > tokenData.expiresAt
+      });
+      
       // Vérifier l'expiration
       if (Date.now() > tokenData.expiresAt) {
+        console.log('[AUTH/ME] Token expired');
         return NextResponse.json(
           { success: false, error: 'Session expirée' },
           { status: 401 }
