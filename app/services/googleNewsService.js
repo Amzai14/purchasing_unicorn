@@ -448,18 +448,15 @@ export async function fetchGoogleNewsArticles(feed) {
 
   try {
     // Utiliser l'API interne pour éviter les problèmes CORS
-    // IMPORTANT: Utiliser une URL absolue côté serveur
-    const origin = typeof window === 'undefined'
-      ? (process.env.NEXT_PUBLIC_BASE_URL
-         || process.env.NEXT_PUBLIC_API_URL
-         || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000'))
-      : '';
-    const apiUrl = `${origin}/api/rss?url=${encodeURIComponent(googleNewsUrl)}&feedId=${encodeURIComponent(feed.id || 'google-news')}`;
+    // IMPORTANT: Utiliser une URL RELATIVE côté serveur pour contourner la protection de déploiement Vercel
+    const isServer = typeof window === 'undefined';
+    const apiPath = `/api/rss?url=${encodeURIComponent(googleNewsUrl)}&feedId=${encodeURIComponent(feed.id || 'google-news')}`;
+    const apiUrl = isServer ? apiPath : apiPath;
     
     console.log(`Using internal API: ${apiUrl}`);
-    console.log(`[fetchGoogleNewsArticles] Origin resolved: ${origin}`);
+    console.log(`[fetchGoogleNewsArticles] Origin resolved: (relative)`);
     console.log(`[fetchGoogleNewsArticles] Environment check:`, {
-      isServer: typeof window === 'undefined',
+      isServer,
       NEXT_PUBLIC_BASE_URL: process.env.NEXT_PUBLIC_BASE_URL,
       NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
       VERCEL_URL: process.env.VERCEL_URL
