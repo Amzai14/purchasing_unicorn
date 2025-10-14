@@ -271,7 +271,7 @@ async function sendViaSMTP(data) {
     // Utiliser nodemailer pour SMTP
     const nodemailer = require('nodemailer');
     
-    const transporter = nodemailer.createTransporter({
+    const transporter = nodemailer.createTransport({
       host,
       port: parseInt(port),
       secure: port === 465,

@@ -79,6 +79,22 @@ export function getAllFeeds() {
   return loadFeeds();
 }
 
+// Simple in-memory article aggregation for public sharing and digests
+export async function getAllArticles() {
+  try {
+    const feeds = loadFeeds();
+    const all = [];
+    for (const feed of feeds) {
+      const articles = await getArticlesForFeed(feed);
+      all.push(...articles);
+    }
+    return all;
+  } catch (err) {
+    console.error('[feedService.getAllArticles] Error', err);
+    return [];
+  }
+}
+
 export async function addFeed(data) {
   const feeds = loadFeeds();
   const newFeed = new Feed(data);

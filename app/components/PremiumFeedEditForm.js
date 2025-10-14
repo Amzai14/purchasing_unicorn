@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { deleteFeed } from '../services/feedManagerService';
 import Modal from './Modal';
-import { PremiumFeedComposer } from './PremiumFeedForm';
+import PremiumFeedForm from './PremiumFeedForm';
 
 export default function PremiumFeedEditForm({
   feed,
@@ -48,7 +48,7 @@ export default function PremiumFeedEditForm({
 
   return (
     <>
-      <PremiumFeedComposer
+      <PremiumFeedForm
         mode="edit"
         layout={layout}
         feed={feed}

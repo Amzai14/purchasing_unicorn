@@ -10,7 +10,7 @@ import {
 } from '@radix-ui/react-icons';
 import { 
   Monitor,
-  Mobile,
+  Smartphone,
   Cloud,
   Shield,
   Wifi,
@@ -62,7 +62,7 @@ function AchatsITTelecomsPage() {
       title: 'Téléphonie fixe et mobile',
       description: 'Services de télécommunications, téléphonie d\'entreprise',
       keywords: 'OBS, SFR Business, Bouygues Télécom Businesses, Free Pro, OVH Telecom',
-      icon: Mobile,
+      icon: Smartphone,
       color: 'from-red-500 to-red-600'
     },
     {
