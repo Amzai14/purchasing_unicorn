@@ -6,7 +6,7 @@ import { buildGoogleQuery } from '../../utils/googleQueryBuilder.js';
 /**
  * Extrait le nom de domaine depuis une URL pour l'utiliser comme source
  * @param {string} url - URL de l'article
- * @returns {string} Nom de domaine formaté
+ * @returns {string} Nom de domaine format+�
  */
 function extractSourceFromUrl(url) {
   if (!url) return 'Source inconnue';
@@ -15,10 +15,10 @@ function extractSourceFromUrl(url) {
     const urlObj = new URL(url);
     let hostname = urlObj.hostname;
     
-    // Supprimer le 'www.' si présent
+    // Supprimer le 'www.' si pr+�sent
     hostname = hostname.replace(/^www\./i, '');
     
-    // Capitaliser la première lettre
+    // Capitaliser la premi+�re lettre
     return hostname.charAt(0).toUpperCase() + hostname.slice(1);
   } catch (error) {
     console.warn('Erreur lors de l\'extraction de la source depuis l\'URL:', error.message);
@@ -208,30 +208,60 @@ function resolveArticleDateValue(article) {
 
 
 
-// Cache en mémoire simple (en production, utiliser Redis)
+function resolveInternalApiBaseUrl() {
+  const candidates = [
+    process.env.INTERNAL_API_BASE_URL,
+    process.env.API_BASE_URL,
+    process.env.NEXT_PUBLIC_API_URL,
+    process.env.NEXT_PUBLIC_BASE_URL,
+    process.env.NEXTAUTH_URL,
+    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+  ];
+
+  for (const candidate of candidates) {
+    if (!candidate || typeof candidate !== 'string') {
+      continue;
+    }
+
+    const trimmed = candidate.trim();
+    if (!trimmed) {
+      continue;
+    }
+
+    const normalized = trimmed.startsWith('http') ? trimmed : `https://${trimmed}`;
+    return normalized.replace(/\/$/, '');
+  }
+
+  if (process.env.NODE_ENV !== 'production') {
+    return 'http://localhost:3000';
+  }
+
+  return '';
+}
+// Cache en m+�moire simple (en production, utiliser Redis)
 const cache = new Map();
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
-// Parser XML optimisé
+// Parser XML optimis+�
 const parser = new XMLParser({
   ignoreAttributes: false,
   attributeNamePrefix: '@_',
-  removeNSPrefix: false, // Préserver les namespaces pour media:content
+  removeNSPrefix: false, // Pr+�server les namespaces pour media:content
   isArray: name => name === 'item'
 });
 
 /**
  * Construit l'URL RSS officielle de Google News
- * @param {string} q - Requête de recherche
+ * @param {string} q - Requ+�te de recherche
  * @param {Object} options - Options de recherche
  * @returns {string} URL RSS
  */
 export function buildSearchRSS(q, { language = 'fr', country = 'FR', dateFilter = '' } = {}) {
   let finalQuery = q;
   
-  // Ajouter le filtre de date si spécifié et pas déjà présent dans la requête
+  // Ajouter le filtre de date si sp+�cifi+� et pas d+�j+� pr+�sent dans la requ+�te
   if (dateFilter && !q.includes('when:')) {
-    // Convertir les filtres de date en paramètres Google News
+    // Convertir les filtres de date en param+�tres Google News
     const dateParams = {
       '1d': 'when:1d',
       '1w': 'when:7d', 
@@ -241,12 +271,12 @@ export function buildSearchRSS(q, { language = 'fr', country = 'FR', dateFilter 
     };
     
     if (dateParams[dateFilter]) {
-      // Ajouter le paramètre de date à la requête
+      // Ajouter le param+�tre de date +� la requ+�te
       finalQuery = `${q} ${dateParams[dateFilter]}`;
     }
   }
   
-  // Construire les paramètres pour le proxy
+  // Construire les param+�tres pour le proxy
   const params = new URLSearchParams({
     q: finalQuery,
     hl: language,
@@ -261,19 +291,19 @@ export function buildSearchRSS(q, { language = 'fr', country = 'FR', dateFilter 
 }
 
 /**
- * Ingère les actualités depuis Google News RSS
- * @param {string} fullQuery - Requête de recherche complète construite côté client
+ * Ing+�re les actualit+�s depuis Google News RSS
+ * @param {string} fullQuery - Requ+�te de recherche compl+�te construite c+�t+� client
  * @param {Object} options - Options de recherche
- * @returns {Promise<Array>} Articles trouvés
+ * @returns {Promise<Array>} Articles trouv+�s
  */
 export async function ingestGoogleNews(fullQuery, options = {}) {
   const { language = 'fr', country = 'FR', dateFilter = '' } = options;
   
-  // Utiliser la requête telle quelle, sans reconstruction
+  // Utiliser la requ+�te telle quelle, sans reconstruction
   const url = buildSearchRSS(fullQuery, { language, country, dateFilter });
   const cacheKey = `gn:${fullQuery}:${language}:${country}:${dateFilter}`;
   
-  // Vérifier le cache
+  // V+�rifier le cache
   const cached = cache.get(cacheKey);
   if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
     console.log(`Cache hit pour: ${fullQuery}`);
@@ -281,7 +311,7 @@ export async function ingestGoogleNews(fullQuery, options = {}) {
   }
   
   try {
-    console.log(`Récupération Google News pour: ${fullQuery}`);
+    console.log(`R+�cup+�ration Google News pour: ${fullQuery}`);
     
     const response = await fetch(url, {
       headers: {
@@ -298,24 +328,24 @@ export async function ingestGoogleNews(fullQuery, options = {}) {
     const json = parser.parse(xml);
     
     const items = json.rss?.channel?.item || [];
-    console.log(`Nombre d'items bruts reçus de Google News: ${items.length}`); // Ajout du log avant filtrage
+    console.log(`Nombre d'items bruts re+�us de Google News: ${items.length}`); // Ajout du log avant filtrage
     
-    // Filtrage robuste des articles valides (temporairement assoupli pour débogage)
+    // Filtrage robuste des articles valides (temporairement assoupli pour d+�bogage)
     const filtered = items.filter(item => 
       item.link?.startsWith('http') &&
-      // !item.link.includes('/topics/') && // Temporairement commenté
-      // !item.link.includes('google.com/search') && // Temporairement commenté
+      // !item.link.includes('/topics/') && // Temporairement comment+�
+      // !item.link.includes('google.com/search') && // Temporairement comment+�
       typeof item.pubDate === 'string' &&
       (item.source?.['#text'] || typeof item.source === 'string') && 
       item.title &&
       item.title.length > 10
     );
-    console.log(`Nombre d'items après filtrage (assoupli): ${filtered.length}`); // Ajout du log après filtrage
+    console.log(`Nombre d'items apr+�s filtrage (assoupli): ${filtered.length}`); // Ajout du log apr+�s filtrage
     
-    // Transformation en format standardisé
+    // Transformation en format standardis+�
     const articles = filtered.map(item => {
     // Utiliser item.source.url si disponible et valide, sinon fallback sur item.link
-    // item.link semble être l'URL de redirection de Google News, pas l'URL finale de l'article.
+    // item.link semble +�tre l'URL de redirection de Google News, pas l'URL finale de l'article.
     // item.source.url (ou item.sourceUrl) devrait contenir l'URL de l'article original.
     let actualArticleUrl = item.source && item.source.url ? item.source.url : item.link;
     if (!actualArticleUrl || typeof actualArticleUrl !== 'string' || !actualArticleUrl.startsWith('http')) {
@@ -323,10 +353,10 @@ export async function ingestGoogleNews(fullQuery, options = {}) {
         if (item.guid && typeof item.guid === 'string' && item.guid.startsWith('http')) {
             actualArticleUrl = item.guid;
         } else {
-            // En dernier recours, si item.link est aussi mauvais, on met une chaîne pour éviter les erreurs
-            // mais cela sera probablement dédupliqué si plusieurs articles ont ce problème.
+            // En dernier recours, si item.link est aussi mauvais, on met une cha+�ne pour +�viter les erreurs
+            // mais cela sera probablement d+�dupliqu+� si plusieurs articles ont ce probl+�me.
             actualArticleUrl = item.link || `invalid_url_${item.title ? item.title.replace(/\s+/g, '_') : new Date().getTime()}`;
-            console.warn(`[ingestGoogleNews] URL de l'article non trouvée ou invalide pour '${item.title}'. Utilisation de fallback: ${actualArticleUrl}`);
+            console.warn(`[ingestGoogleNews] URL de l'article non trouv+�e ou invalide pour '${item.title}'. Utilisation de fallback: ${actualArticleUrl}`);
         }
     }
 
@@ -339,17 +369,17 @@ export async function ingestGoogleNews(fullQuery, options = {}) {
     return {
       id: item.guid || actualArticleUrl, // Utiliser guid ou actualArticleUrl comme id
       title: item.title,
-      link: actualArticleUrl, // C'est L'URL à utiliser pour la déduplication
-      googleNewsLink: item.link, // On garde l'URL de Google News au cas où
+      link: actualArticleUrl, // C'est L'URL +� utiliser pour la d+�duplication
+      googleNewsLink: item.link, // On garde l'URL de Google News au cas o+�
       pubDate: item.isoDate || item.pubDate,
       contentSnippet: item.contentSnippet || item.content,
       sourceName: sourceName, // Maintenant une string
       sourceUrl: sourceUrl,   // Maintenant une string
-      // ... autres champs si nécessaire
+      // ... autres champs si n+�cessaire
     };
     }).sort((a, b) => b.pubDate - a.pubDate);
     
-    // Déduplication par URL et titre similaire
+    // D+�duplication par URL et titre similaire
     const deduplicated = deduplicateArticles(articles);
     
     // Mise en cache
@@ -358,32 +388,32 @@ export async function ingestGoogleNews(fullQuery, options = {}) {
       timestamp: Date.now()
     });
     
-    console.log(`Récupéré ${deduplicated.length} articles uniques pour: ${fullQuery}`);
+    console.log(`R+�cup+�r+� ${deduplicated.length} articles uniques pour: ${fullQuery}`);
     return deduplicated;
     
   } catch (error) {
     console.error(`Erreur Google News pour "${fullQuery}" avec l'URL "${url}":`, error.message, error.stack);
     
-    // Retourner le cache expiré si disponible
+    // Retourner le cache expir+� si disponible
     if (cached) {
-      console.log('Utilisation du cache expiré en fallback');
+      console.log('Utilisation du cache expir+� en fallback');
       return cached.data;
     }
     
-    // Essayer de récupérer des articles réels via d'autres méthodes
-    console.log(`[ingestGoogleNews] Tentative de récupération d'articles réels pour "${fullQuery}"`);
+    // Essayer de r+�cup+�rer des articles r+�els via d'autres m+�thodes
+    console.log(`[ingestGoogleNews] Tentative de r+�cup+�ration d'articles r+�els pour "${fullQuery}"`);
     try {
       const realArticles = await getRealGoogleNewsArticles(fullQuery);
       if (realArticles.length > 0) {
-        console.log(`[ingestGoogleNews] ${realArticles.length} articles réels récupérés`);
+        console.log(`[ingestGoogleNews] ${realArticles.length} articles r+�els r+�cup+�r+�s`);
         return realArticles;
       }
     } catch (realError) {
-      console.error(`[ingestGoogleNews] Erreur lors de la récupération d'articles réels:`, realError.message);
+      console.error(`[ingestGoogleNews] Erreur lors de la r+�cup+�ration d'articles r+�els:`, realError.message);
     }
     
-    // En cas d'échec, retourner un tableau vide
-    console.log(`[ingestGoogleNews] Aucun article trouvé pour "${fullQuery}"`);
+    // En cas d'+�chec, retourner un tableau vide
+    console.log(`[ingestGoogleNews] Aucun article trouv+� pour "${fullQuery}"`);
     return [];
   }
 }
@@ -399,29 +429,21 @@ export async function fetchGoogleNewsArticles(feed) {
     return [];
   }
 
-  // Construire la requête en utilisant buildGoogleQuery avec tous les filtres
   let includeKeywords = '';
-  
-  // Priorité 1: Utiliser feed.query.include s'il existe (format compatible avec le système existant)
   if (feed.query && Array.isArray(feed.query.include) && feed.query.include.length > 0) {
     includeKeywords = feed.query.include.join(' ');
-  } 
-  // Priorité 2: Utiliser feed.includeKeywords s'il existe
-  else if (Array.isArray(feed.includeKeywords) && feed.includeKeywords.length > 0) {
+  } else if (Array.isArray(feed.includeKeywords) && feed.includeKeywords.length > 0) {
     includeKeywords = feed.includeKeywords.join(' ');
   } else if (typeof feed.includeKeywords === 'string') {
     includeKeywords = feed.includeKeywords;
   }
-  
-  // Si aucun mot-clé n'est trouvé, utiliser le titre comme fallback
-  const queryKeywords = includeKeywords || feed.title;
 
+  const queryKeywords = includeKeywords || feed.title;
   if (!queryKeywords || queryKeywords.trim() === '') {
-    console.error('Google News fetch: Impossible de déterminer les mots-clés de recherche.');
+    console.error('Google News fetch: Impossible de d�terminer les mots-cl�s de recherche.');
     return [];
   }
 
-  // Construire la requête complète avec tous les filtres
   const fullQuery = buildGoogleQuery({
     keywords: queryKeywords,
     exactPhrase: feed.exactPhrase || '',
@@ -431,100 +453,127 @@ export async function fetchGoogleNewsArticles(feed) {
   });
 
   console.log('Constructed Google News query:', fullQuery);
-  
-  // Utiliser buildSearchRSS pour construire l'URL avec support du dateFilter
+
   const language = feed.language || 'fr';
   const country = feed.country || 'FR';
   const dateFilter = feed.dateFilter || '';
-  
-  const googleNewsUrl = buildSearchRSS(fullQuery, { 
-    language, 
-    country, 
-    dateFilter 
+
+  const googleNewsUrl = buildSearchRSS(fullQuery, {
+    language,
+    country,
+    dateFilter
   });
 
   console.log('Google News RSS URL:', googleNewsUrl);
   console.log(`Fetching Google News for query: "${fullQuery}" from URL: ${googleNewsUrl}`);
 
   try {
-    // Utiliser l'API interne pour éviter les problèmes CORS
-    // IMPORTANT: Utiliser une URL RELATIVE côté serveur pour contourner la protection de déploiement Vercel
     const isServer = typeof window === 'undefined';
     const apiPath = `/api/rss?url=${encodeURIComponent(googleNewsUrl)}&feedId=${encodeURIComponent(feed.id || 'google-news')}`;
-    const apiUrl = isServer ? apiPath : apiPath;
-    
-    console.log(`Using internal API: ${apiUrl}`);
-    console.log(`[fetchGoogleNewsArticles] Origin resolved: (relative)`);
-    console.log(`[fetchGoogleNewsArticles] Environment check:`, {
+    let apiUrl = apiPath;
+    let serverBaseUrl = '';
+    let articles = null;
+
+    if (isServer) {
+      serverBaseUrl = resolveInternalApiBaseUrl();
+      if (serverBaseUrl) {
+        const normalizedBase = serverBaseUrl.replace(/\/$/, '');
+        apiUrl = `${normalizedBase}${apiPath}`;
+        console.log(`[fetchGoogleNewsArticles] Server base URL resolved: ${normalizedBase}`);
+      } else {
+        console.warn('[fetchGoogleNewsArticles] Unable to resolve internal API base URL on the server.');
+        apiUrl = null;
+      }
+    }
+
+    console.log('[fetchGoogleNewsArticles] Environment check:', {
       isServer,
+      serverBaseUrl,
       NEXT_PUBLIC_BASE_URL: process.env.NEXT_PUBLIC_BASE_URL,
       NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
       VERCEL_URL: process.env.VERCEL_URL
     });
-    
-    const response = await fetch(apiUrl, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      signal: AbortSignal.timeout(20000)
-    });
-    
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+
+    if (apiUrl) {
+      try {
+        console.log(`Using internal API: ${apiUrl}`);
+        const response = await fetch(apiUrl, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          signal: AbortSignal.timeout(20000)
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const responseData = await response.json();
+        if (Array.isArray(responseData)) {
+          console.log('[fetchGoogleNewsArticles] Received', responseData.length, 'articles from API');
+          articles = responseData;
+        } else {
+          console.error('Invalid response format from internal API:', responseData);
+        }
+      } catch (internalError) {
+        console.error('[fetchGoogleNewsArticles] Internal API fetch failed:', internalError);
+      }
+    } else {
+      console.warn('[fetchGoogleNewsArticles] Skipping internal API fetch because no base URL could be resolved.');
     }
-    
-    const responseData = await response.json();
-    console.log('[fetchGoogleNewsArticles] Received', responseData.length, 'articles from API');
-    
-    // L'API interne retourne déjà les articles parsés
-    const articles = responseData;
-     
-     // Vérifier que la réponse est valide
-     if (!Array.isArray(articles)) {
-       console.error('Invalid response format from internal API:', response.data);
-       return [];
-     }
-     
-     // S'assurer que chaque article a les propriétés nécessaires
-     const formattedArticles = articles.map(item => ({
-       id: item.id || item.link || randomUUID(),
-       title: item.title || 'Sans titre',
-       link: item.link || '',
-       pubDate: item.pubDate ? new Date(item.pubDate) : new Date(),
-       content: item.contentSnippet || item.content || '',
-       sourceName: item.source?.name || item.sourceName || 'Google News',
-       sourceUrl: item.sourceUrl || item.source?.url || item.link || '',
-       feedId: feed.id,
-       hash: item.id || item.link,
-       image: item.image || null, // Ajout du champ image
-     }));
+
+    if (!Array.isArray(articles) || articles.length === 0) {
+      try {
+        console.log('[fetchGoogleNewsArticles] Falling back to direct Google News ingestion');
+        articles = await ingestGoogleNews(fullQuery, { language, country, dateFilter });
+      } catch (fallbackError) {
+        console.error('[fetchGoogleNewsArticles] Fallback ingestGoogleNews failed:', fallbackError);
+        return [];
+      }
+    }
+
+    if (!Array.isArray(articles)) {
+      return [];
+    }
+
+    const formattedArticles = articles.map(item => ({
+      id: item.id || item.link || randomUUID(),
+      title: item.title || 'Sans titre',
+      link: item.link || '',
+      pubDate: item.pubDate ? new Date(item.pubDate) : new Date(),
+      content: item.contentSnippet || item.content || '',
+      sourceName: item.source?.name || item.sourceName || 'Google News',
+      sourceUrl: item.sourceUrl || item.source?.url || item.link || '',
+      feedId: feed.id,
+      hash: item.id || item.link,
+      image: item.image || null
+    }));
 
     console.log(`Fetched ${formattedArticles.length} articles from Google News for "${fullQuery}"`);
-    
+
     if (formattedArticles.length === 0) {
       console.warn('[fetchGoogleNewsArticles] Zero articles returned for query:', fullQuery);
     }
-    
+
     return formattedArticles;
   } catch (error) {
     console.error(`Error fetching or parsing Google News feed for "${fullQuery}":`, error);
-    
+
     if (error.name === 'TypeError' || error.message.includes('fetch')) {
       console.error('Fetch error details:', {
         message: error.message,
         name: error.name
       });
-      
-      // En cas d'erreur avec l'API interne, essayer avec une URL simplifiée
+
       if (error.message.includes('500') || error.message.includes('Network')) {
-        console.log('Tentative de retry avec une URL simplifiée via l\'API interne...');
+        console.log('Tentative de retry avec une URL simplifi�e via l\'API interne...');
         try {
           const simpleUrl = `https://news.google.com/rss?hl=${language}&gl=${country}`;
           const retryApiUrl = `/api/rss?url=${encodeURIComponent(simpleUrl)}&feedId=${encodeURIComponent(feed.id || 'google-news')}`;
-          
-          console.log(`Retry avec URL simplifiée via API interne: ${retryApiUrl}`);
-          
+
+          console.log(`Retry avec URL simplifi�e via API interne: ${retryApiUrl}`);
+
           const retryResponse = await fetch(retryApiUrl, {
             method: 'GET',
             headers: {
@@ -532,13 +581,13 @@ export async function fetchGoogleNewsArticles(feed) {
             },
             signal: AbortSignal.timeout(20000)
           });
-          
+
           if (!retryResponse.ok) {
             throw new Error(`HTTP ${retryResponse.status}: ${retryResponse.statusText}`);
           }
-          
+
           const retryArticles = await retryResponse.json();
-          
+
           if (Array.isArray(retryArticles)) {
             const formattedRetryArticles = retryArticles.map(item => ({
               id: item.id || randomUUID(),
@@ -547,34 +596,41 @@ export async function fetchGoogleNewsArticles(feed) {
               pubDate: item.pubDate ? new Date(item.pubDate) : new Date(),
               content: item.contentSnippet || item.content || '',
               sourceName: item.sourceName || 'Google News',
-              sourceUrl: item.sourceUrl || item.source?.url || item.link || '',
+              sourceUrl: item.sourceUrl || item.source?.url || '',
               feedId: feed.id,
               hash: item.id || item.link,
-              image: item.image || null, // Ajout du champ image
+              image: item.image || null
             }));
-            
-            console.log(`Retry réussi: ${formattedRetryArticles.length} articles récupérés`);
-            return formattedRetryArticles;
+
+            if (formattedRetryArticles.length > 0) {
+              console.log(`[fetchGoogleNewsArticles] Retry r�ussi avec ${formattedRetryArticles.length} articles`);
+              return formattedRetryArticles;
+            }
+          } else {
+            console.error('Invalid response format from retry API:', retryArticles);
           }
-          
         } catch (retryError) {
-          console.error('Retry également échoué:', retryError.message);
+          console.error('Retry failed:', retryError);
         }
       }
     }
-    
-    // En cas d'échec total, retourner un tableau vide
-    console.log('Aucun article trouvé - échec de toutes les tentatives');
+
+    try {
+      console.log('[fetchGoogleNewsArticles] Dernier recours: ingestion directe (ingestGoogleNews)');
+      const fallbackArticles = await ingestGoogleNews(fullQuery, { language, country, dateFilter });
+      if (fallbackArticles.length > 0) {
+        console.log(`[fetchGoogleNewsArticles] ${fallbackArticles.length} articles r�cup�r�s via ingestion directe`);
+        return fallbackArticles;
+      }
+    } catch (finalError) {
+      console.error('[fetchGoogleNewsArticles] Dernier recours �chou�:', finalError);
+    }
+
+    console.log('Aucun article trouv� - �chec de toutes les tentatives');
     return [];
   }
 }
 
-/**
- * Génère l'URL RSS pour une recherche Google News
- * @param {string} query - Terme de recherche
- * @param {Object} options - Options (language, country, etc.)
- * @returns {string} URL RSS
- */
 export function getSearchRSS(query, options = {}) {
   const { language = 'fr', country = 'FR' } = options;
   const encodedQuery = encodeURIComponent(query);
@@ -582,7 +638,7 @@ export function getSearchRSS(query, options = {}) {
 }
 
 /**
- * Génère l'URL RSS pour un sujet Google News
+ * G+�n+�re l'URL RSS pour un sujet Google News
  * @param {string} topic - Identifiant du sujet (CAAqJggKIiBDQkFTRWdvSUwyMHZNRGx6TVdZU0FtWnlHZ0pGVXlnQVAB = Business)
  * @param {Object} options - Options (language, country, etc.)
  * @returns {string} URL RSS
@@ -593,7 +649,7 @@ export function getTopicRSS(topic, options = {}) {
 }
 
 /**
- * Récupère les articles d'un sujet Google News
+ * R+�cup+�re les articles d'un sujet Google News
  * @param {string} topic - Identifiant du sujet
  * @param {Object} options - Options (language, country, etc.)
  * @returns {Promise<Array<Object>>} Articles
@@ -635,8 +691,8 @@ export async function getTopicArticles(topic, options = {}) {
 
 /**
  * Nettoie le texte HTML
- * @param {string} text - Texte à nettoyer
- * @returns {string} Texte nettoyé
+ * @param {string} text - Texte +� nettoyer
+ * @returns {string} Texte nettoy+�
  */
 function cleanText(text) {
   if (!text) return '';
@@ -649,20 +705,20 @@ function cleanText(text) {
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
-    .replace(/&[a-zA-Z0-9#]+;/g, '') // Autres entités
+    .replace(/&[a-zA-Z0-9#]+;/g, '') // Autres entit+�s
     .replace(/\s+/g, ' ')
     .trim();
 }
 
 /**
- * Déduplique les articles par URL et similarité de titre
- * @param {Array} articles - Articles à dédupliquer
- * @returns {Array} Articles dédupliqués
+ * D+�duplique les articles par URL et similarit+� de titre
+ * @param {Array} articles - Articles +� d+�dupliquer
+ * @returns {Array} Articles d+�dupliqu+�s
  */
 function deduplicateArticles(articles) {
   const seen = new Set();
   const deduplicated = [];
-  console.log(`[deduplicateArticles] Début de la déduplication avec ${articles.length} articles.`);
+  console.log(`[deduplicateArticles] D+�but de la d+�duplication avec ${articles.length} articles.`);
 
   for (const article of articles) {
     const urlKey = article.link;
@@ -670,25 +726,25 @@ function deduplicateArticles(articles) {
     console.log(`[deduplicateArticles] Article courant: URL='${urlKey}', Titre='${article.title}'`);
 
     const titleKey = article.title.toLowerCase().replace(/[^a-z0-9]/g, '');
-    console.log(`[deduplicateArticles] Clé de titre normalisée: '${titleKey}'`);
+    console.log(`[deduplicateArticles] Cl+� de titre normalis+�e: '${titleKey}'`);
 
-    // Vérifier URL exacte
+    // V+�rifier URL exacte
     if (seen.has(urlKey)) {
-      console.log(`[deduplicateArticles] Doublon URL EXACTE trouvé: '${urlKey}'. Article ignoré.`);
+      console.log(`[deduplicateArticles] Doublon URL EXACTE trouv+�: '${urlKey}'. Article ignor+�.`);
       continue;
     }
 
-    // Vérifier titre similaire (80% de similarité)
+    // V+�rifier titre similaire (80% de similarit+�)
     let isDuplicateByTitle = false;
     for (const existing of deduplicated) {
       const existingTitleKey = existing.title.toLowerCase().replace(/[^a-z0-9]/g, '');
       const similarity = calculateSimilarity(titleKey, existingTitleKey);
       
       // Log de la comparaison de titres
-      console.log(`[deduplicateArticles] Comparaison: '${titleKey}' (courant) vs '${existingTitleKey}' (existant) -> Similarité: ${similarity.toFixed(2)}`);
+      console.log(`[deduplicateArticles] Comparaison: '${titleKey}' (courant) vs '${existingTitleKey}' (existant) -> Similarit+�: ${similarity.toFixed(2)}`);
 
       if (similarity > 0.8) {
-        console.log(`[deduplicateArticles] Doublon par TITRE SIMILAIRE trouvé (Similarité: ${similarity.toFixed(2)}):`);
+        console.log(`[deduplicateArticles] Doublon par TITRE SIMILAIRE trouv+� (Similarit+�: ${similarity.toFixed(2)}):`);
         console.log(`  - Courant: '${article.title}' (URL: ${urlKey})`);
         console.log(`  - Existant: '${existing.title}' (URL: ${existing.link})`);
         isDuplicateByTitle = true;
@@ -697,15 +753,15 @@ function deduplicateArticles(articles) {
     }
 
     if (!isDuplicateByTitle) {
-      console.log(`[deduplicateArticles] Article ajouté (pas de doublon trouvé): URL='${urlKey}', Titre='${article.title}'`);
+      console.log(`[deduplicateArticles] Article ajout+� (pas de doublon trouv+�): URL='${urlKey}', Titre='${article.title}'`);
       seen.add(urlKey);
       deduplicated.push(article);
     } else {
-      console.log(`[deduplicateArticles] Article ignoré (doublon par titre): URL='${urlKey}', Titre='${article.title}'`);
+      console.log(`[deduplicateArticles] Article ignor+� (doublon par titre): URL='${urlKey}', Titre='${article.title}'`);
     }
   }
   
-  console.log(`[deduplicateArticles] Fin de la déduplication. ${deduplicated.length} articles uniques retenus.`);
+  console.log(`[deduplicateArticles] Fin de la d+�duplication. ${deduplicated.length} articles uniques retenus.`);
   console.log(deduplicated.length);
   return deduplicated;
 }
@@ -713,10 +769,10 @@ function deduplicateArticles(articles) {
 
 
 /**
- * Calcule la similarité entre deux chaînes
- * @param {string} str1 - Première chaîne
- * @param {string} str2 - Deuxième chaîne
- * @returns {number} Score de similarité (0-1)
+ * Calcule la similarit+� entre deux cha+�nes
+ * @param {string} str1 - Premi+�re cha+�ne
+ * @param {string} str2 - Deuxi+�me cha+�ne
+ * @returns {number} Score de similarit+� (0-1)
  */
 function calculateSimilarity(str1, str2) {
   const longer = str1.length > str2.length ? str1 : str2;
@@ -730,8 +786,8 @@ function calculateSimilarity(str1, str2) {
 
 /**
  * Calcule la distance de Levenshtein
- * @param {string} str1 - Première chaîne
- * @param {string} str2 - Deuxième chaîne
+ * @param {string} str1 - Premi+�re cha+�ne
+ * @param {string} str2 - Deuxi+�me cha+�ne
  * @returns {number} Distance de Levenshtein
  */
 function levenshteinDistance(str1, str2) {
@@ -765,7 +821,7 @@ function levenshteinDistance(str1, str2) {
 
 
 /**
- * Nettoie le cache (à appeler périodiquement)
+ * Nettoie le cache (+� appeler p+�riodiquement)
  */
 export function cleanCache() {
   const now = Date.now();
@@ -780,7 +836,7 @@ export function cleanCache() {
 setInterval(cleanCache, 10 * 60 * 1000);
 
 /**
- * Récupère les articles d'une recherche Google News
+ * R+�cup+�re les articles d'une recherche Google News
  * @param {string} query - Terme de recherche
  * @param {Object} options - Options (language, country, etc.)
  * @returns {Promise<Array<Object>>} Articles
@@ -825,10 +881,10 @@ export async function getSearchArticles(query, options = {}) {
 
 
 /**
- * Génère l'URL RSS pour un site spécifique sur Google News
+ * G+�n+�re l'URL RSS pour un site sp+�cifique sur Google News
  * @param {string} site - Nom du site (ex: 'lemonde.fr')
- * @param {string} language - Code de langue (par défaut: 'fr')
- * @param {string} country - Code pays (par défaut: 'FR')
+ * @param {string} language - Code de langue (par d+�faut: 'fr')
+ * @param {string} country - Code pays (par d+�faut: 'FR')
  * @returns {string} URL RSS
  */
 export function getSiteRSS(site, language = 'fr', country = 'FR') {
@@ -837,10 +893,10 @@ export function getSiteRSS(site, language = 'fr', country = 'FR') {
 }
 
 /**
- * Génère l'URL RSS pour une localisation spécifique sur Google News
+ * G+�n+�re l'URL RSS pour une localisation sp+�cifique sur Google News
  * @param {string} location - Nom de la localisation (ex: 'Paris')
- * @param {string} language - Code de langue (par défaut: 'fr')
- * @param {string} country - Code pays (par défaut: 'FR')
+ * @param {string} language - Code de langue (par d+�faut: 'fr')
+ * @param {string} country - Code pays (par d+�faut: 'FR')
  * @returns {string} URL RSS
  */
 export function getLocationRSS(location, language = 'fr', country = 'FR') {
@@ -849,9 +905,9 @@ export function getLocationRSS(location, language = 'fr', country = 'FR') {
 }
 
 /**
- * Récupère les articles d'un site spécifique avec des mots-clés
+ * R+�cup+�re les articles d'un site sp+�cifique avec des mots-cl+�s
  * @param {string} domain - Domaine du site (ex: 'lemonde.fr')
- * @param {string} keywords - Mots-clés de recherche
+ * @param {string} keywords - Mots-cl+�s de recherche
  * @param {Object} options - Options (language, country, etc.)
  * @param {string} feedId - ID du feed
  * @param {string} feedTitle - Titre du feed
@@ -879,8 +935,8 @@ export async function fetchArticlesBySite(domain, keywords, options = {}, feedId
 }
 
 /**
- * RAccupA"re les articles pour une requA�te spAccifique
- * @param {string} query - RequA�te de recherche
+ * RAccupA"re les articles pour une requAn++te spAccifique
+ * @param {string} query - RequAn++te de recherche
  * @param {Object} options - Options (language, country, etc.)
  * @param {string} feedId - ID du feed
  * @param {string} feedTitle - Titre du feed
