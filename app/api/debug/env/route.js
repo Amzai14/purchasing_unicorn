@@ -1,0 +1,29 @@
+import { NextResponse } from 'next/server';
+
+// Force dynamic rendering for this route
+export const dynamic = 'force-dynamic';
+
+export async function GET() {
+  try {
+    // Check environment variables (without exposing sensitive data)
+    const envCheck = {
+      NODE_ENV: process.env.NODE_ENV,
+      VERCEL_URL: process.env.VERCEL_URL,
+      MONGODB_URI: process.env.MONGODB_URI ? 'SET' : 'NOT SET',
+      NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET ? 'SET' : 'NOT SET',
+      NEXTAUTH_URL: process.env.NEXTAUTH_URL,
+      hasMongoUri: !!process.env.MONGODB_URI,
+      timestamp: new Date().toISOString()
+    };
+
+    return NextResponse.json({
+      success: true,
+      environment: envCheck
+    });
+  } catch (error) {
+    return NextResponse.json({
+      success: false,
+      error: error.message
+    }, { status: 500 });
+  }
+}
