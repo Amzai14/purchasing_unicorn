@@ -3,6 +3,9 @@ import { verifyAuth, createAuthResponse } from '@/lib/auth';
 import { withTenantContext, isSystemAdmin } from '@/lib/tenantContext';
 import { getTenantAuditLogs, exportTenantAuditLogs } from '@/services/auditService';
 
+// Force dynamic rendering for this route
+export const dynamic = 'force-dynamic';
+
 /**
  * GET /api/admin/audit-logs
  * Get audit logs (superadmin only)

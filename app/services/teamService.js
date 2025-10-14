@@ -14,7 +14,7 @@ import { dbConnect } from '@/lib/mongodb';
 import Team from '@/models/Team';
 import User from '@/models/User';
 import AuditLog from '@/models/AuditLog';
-import { sendEmail } from './emailService';
+import emailService from './emailService';
 
 /**
  * Créer une nouvelle équipe
@@ -405,7 +405,7 @@ export async function createTeamInvitation(teamId, email, role, invitedBy, reque
     await team.save();
 
     // Envoyer l'email d'invitation
-    await sendEmail({
+    await emailService.sendEmail({
       to: email,
       subject: `Invitation à rejoindre l'équipe ${team.name}`,
       template: 'team-invitation',

@@ -5,6 +5,9 @@ import { Notification } from '@/models/Notification';
 import { verifyAuth, createAuthResponse } from '@/lib/auth';
 import { withTenantContext } from '@/lib/tenantContext';
 
+// Force dynamic rendering for this route
+export const dynamic = 'force-dynamic';
+
 /**
  * API Route pour les notifications
  * GET /api/notifications - Récupérer les notifications de l'utilisateur

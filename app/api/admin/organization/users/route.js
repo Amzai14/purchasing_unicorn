@@ -3,6 +3,9 @@ import connectDB from '@/lib/mongodb';
 import User from '@/models/User';
 import Organization from '@/models/Organization';
 
+// Force dynamic rendering for this route
+export const dynamic = 'force-dynamic';
+
 /**
  * GET /api/admin/organization/users?tenantId=xxx
  * Get users for a specific organization (superadmin only)

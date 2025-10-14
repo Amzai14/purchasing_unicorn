@@ -84,8 +84,7 @@ const AuditLogSchema = new mongoose.Schema({
   
   // Retention policy
   retentionUntil: {
-    type: Date,
-    index: true
+    type: Date
   }
 }, {
   timestamps: true,

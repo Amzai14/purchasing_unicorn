@@ -5,6 +5,9 @@ import User from '@/models/User';
 import Organization from '@/models/Organization';
 import { dbConnect } from '@/lib/mongodb';
 
+// Force dynamic rendering for this route
+export const dynamic = 'force-dynamic';
+
 /**
  * GET /api/admin/users
  * Get all users (superadmin only)

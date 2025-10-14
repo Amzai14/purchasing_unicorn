@@ -4,6 +4,9 @@ import { withTenantContext } from '@/lib/tenantContext';
 import User from '@/models/User';
 import { dbConnect } from '@/lib/mongodb';
 
+// Force dynamic rendering for this route
+export const dynamic = 'force-dynamic';
+
 /**
  * GET /api/admin/organization/users/export
  * Export users to CSV (organization admin only)

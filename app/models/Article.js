@@ -438,7 +438,7 @@ ArticleSchema.methods.addToHistory = function(field, oldValue, newValue, changed
 };
 
 // Index pour les performances
-ArticleSchema.index({ url: 1 });
+// URL index is automatically created by unique: true constraint
 ArticleSchema.index({ feed: 1 });
 ArticleSchema.index({ enterprise: 1 });
 ArticleSchema.index({ team: 1 });

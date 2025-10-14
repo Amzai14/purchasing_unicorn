@@ -5,6 +5,9 @@ import { dbConnect } from '@/lib/mongodb';
 import AuditLog from '@/models/AuditLog';
 import User from '@/models/User';
 
+// Force dynamic rendering for this route
+export const dynamic = 'force-dynamic';
+
 /**
  * GET /api/admin/organization/activity
  * Get organization activity logs

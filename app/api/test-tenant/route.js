@@ -4,6 +4,9 @@ import { withTenantContext, getTenantContext } from '@/lib/tenantContext';
 import Collection from '@/models/Collection';
 import { dbConnect } from '@/lib/mongodb';
 
+// Force dynamic rendering for this route
+export const dynamic = 'force-dynamic';
+
 /**
  * GET /api/test-tenant
  * Test endpoint to verify tenant isolation
