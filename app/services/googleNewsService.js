@@ -457,6 +457,13 @@ export async function fetchGoogleNewsArticles(feed) {
     const apiUrl = `${origin}/api/rss?url=${encodeURIComponent(googleNewsUrl)}&feedId=${encodeURIComponent(feed.id || 'google-news')}`;
     
     console.log(`Using internal API: ${apiUrl}`);
+    console.log(`[fetchGoogleNewsArticles] Origin resolved: ${origin}`);
+    console.log(`[fetchGoogleNewsArticles] Environment check:`, {
+      isServer: typeof window === 'undefined',
+      NEXT_PUBLIC_BASE_URL: process.env.NEXT_PUBLIC_BASE_URL,
+      NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+      VERCEL_URL: process.env.VERCEL_URL
+    });
     
     const response = await fetch(apiUrl, {
       method: 'GET',

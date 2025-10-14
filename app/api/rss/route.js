@@ -297,6 +297,15 @@ export async function GET(request) {
   let feedUrl = searchParams.get('url');
   const feedId = searchParams.get('feedId'); // Récupérer le feedId depuis les paramètres
 
+  console.log(`[RSS API] Request received:`, {
+    feedUrl,
+    feedId,
+    requestUrl: request.url,
+    userAgent: request.headers.get('user-agent'),
+    origin: request.headers.get('origin'),
+    host: request.headers.get('host')
+  });
+
   if (!feedUrl) {
     return NextResponse.json({ error: 'URL de flux manquante' }, { status: 400 });
   }
