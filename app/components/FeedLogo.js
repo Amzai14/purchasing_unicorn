@@ -3,6 +3,9 @@ import { FileTextIcon, CheckCircledIcon } from '@radix-ui/react-icons';
 
 export function FeedLogo({ feedUrl, sourceType }) {
   const [imageError, setImageError] = useState(false);
+  
+  // Normaliser le sourceType pour gérer les underscores
+  const normalizedSourceType = (sourceType || '').replace(/_/g, '-');
 
   // Icône RSS par défaut
   const RSSIconDefault = () => (
@@ -19,7 +22,7 @@ export function FeedLogo({ feedUrl, sourceType }) {
   );
 
   // Icône hybride Google + RSS
-  if (sourceType === 'hybrid') {
+  if (normalizedSourceType === 'hybrid') {
     return (
       <div className="flex items-center mr-2 space-x-1">
         <div className="w-5 h-5 bg-orange-500 rounded flex items-center justify-center">
@@ -31,7 +34,7 @@ export function FeedLogo({ feedUrl, sourceType }) {
   }
 
   // Si c'est Google News, afficher l'icône Google
-  if (sourceType === 'google-news') {
+  if (normalizedSourceType === 'google-news') {
     return <GoogleIcon />;
   }
 

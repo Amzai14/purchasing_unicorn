@@ -159,8 +159,8 @@ export async function getArticlesForFeed(feed) {
 
     let articles = [];
 
-    // Déterminer le sourceType (sourceMode dans la DB)
-    const sourceType = feed.sourceType || feed.sourceMode;
+    // Déterminer le sourceType (sourceMode dans la DB) - normaliser les underscores en tirets
+    const sourceType = (feed.sourceType || feed.sourceMode || '').replace(/_/g, '-');
     console.log('[getArticlesForFeed] SourceType déterminé:', sourceType);
     
     // Traitement selon le type de feed
