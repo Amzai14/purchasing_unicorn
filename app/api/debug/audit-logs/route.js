@@ -1,3 +1,6 @@
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 import { NextResponse } from 'next/server';
 import { dbConnect } from '@/lib/mongodb';
 import AuditLog from '@/models/AuditLog';
