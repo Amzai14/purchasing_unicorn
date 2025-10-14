@@ -38,12 +38,11 @@ export function buildGoogleQuery({
   excludeWords = '',
   website = '',
   intitle = '',
-  startsWith = '',
 }) {
   const queryParts = [];
 
   // Validation: vérifier qu'au moins un paramètre est fourni
-  const hasAnyParameter = keywords || exactPhrase || excludeWords || website || intitle || startsWith;
+  const hasAnyParameter = keywords || exactPhrase || excludeWords || website || intitle;
   if (!hasAnyParameter) {
     console.warn('[buildGoogleQuery] No search criteria provided');
   }
@@ -64,11 +63,7 @@ export function buildGoogleQuery({
     queryParts.push(`intitle:"${intitle.trim()}"`);
   }
 
-  if (startsWith) {
-    // Note: Google doesn't have a reliable "startsWith" operator for titles.
-    // This will search for the phrase in the content.
-    queryParts.push(`intitle:"${startsWith.trim()}"`);
-  }
+  // removed startsWith: use intitle instead
 
   if (excludeWords) {
     const exclusions = excludeWords

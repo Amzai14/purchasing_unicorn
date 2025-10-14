@@ -48,7 +48,7 @@ export default function FeedForm({ onClose, onSuccess, onFeedAdded }) {
     excludeKeywords: '', // Maintenu pour compatibilité
     website: '',
     dateFilter: '',
-    startsWith: '',
+    intitle: '',
     
     // Famille d'achat
     familleAchat: '',
@@ -317,7 +317,7 @@ export default function FeedForm({ onClose, onSuccess, onFeedAdded }) {
                                  formData.exactPhrase?.trim() || 
                                  formData.allWords?.trim() || 
                                  formData.website?.trim() || 
-                                 formData.startsWith?.trim();
+                                 formData.intitle?.trim();
 
     if (validUrls.length > 0 && hasGoogleNewsCriteria) {
       sourceType = 'hybrid'; // RSS + Google News
@@ -360,7 +360,7 @@ export default function FeedForm({ onClose, onSuccess, onFeedAdded }) {
         exactPhrase: formData.exactPhrase,
         excludeWords: formData.excludeWords,
         website: formData.website,
-        startsWith: formData.startsWith,
+        intitle: formData.intitle,
       });
 
       // Normaliser les mots-clés en tableaux
@@ -396,7 +396,7 @@ export default function FeedForm({ onClose, onSuccess, onFeedAdded }) {
         excludeWords: formData.excludeWords?.trim() || '',
         website: formData.website?.trim() || '',
         dateFilter: formData.dateFilter,
-        startsWith: formData.startsWith?.trim() || '',
+        intitle: formData.intitle?.trim() || '',
         lastFetched: null,
         status: 'active',
         fetchFrequency: 3, 

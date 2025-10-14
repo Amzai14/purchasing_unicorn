@@ -167,7 +167,8 @@ export async function getArticlesForFeed(feed) {
     if (sourceType === 'google-news' || sourceType === 'hybrid') {
       console.log('[getArticlesForFeed] Récupération des articles Google News...');
       
-      if (includeKeywords.length > 0 || feed.exactPhrase || feed.intitle || feed.website) {
+      const intitleValue = feed.intitle || '';
+      if (includeKeywords.length > 0 || feed.exactPhrase || intitleValue || feed.website) {
         const query = includeKeywords.join(' OR ');
         console.log(`[getArticlesForFeed] Requête Google News: "${query}"`);
         
@@ -180,7 +181,7 @@ export async function getArticlesForFeed(feed) {
             exactPhrase: feed.exactPhrase || '',
             excludeWords: feed.excludeWords || '',
             website: feed.website || '',
-            intitle: feed.intitle || '',
+            intitle: intitleValue,
             dateFilter: feed.dateFilter || ''
           };
           console.log('[getArticlesForFeed] Feed pour Google News:', feedForGoogleNews);

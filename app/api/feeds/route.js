@@ -63,6 +63,9 @@ export const POST = withTenantContext(async function(request) {
     const baseSlug = body.title.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]+/g, '');
     const slug = `${baseSlug}-${Date.now()}`;
     
+    // Normalize intitle from either explicit intitle or startsWith from client
+    const intitleValue = (body.intitle && body.intitle.trim()) || (body.startsWith && body.startsWith.trim()) || '';
+
     const newFeed = new Feed({
       id: uuid(),
       title: body.title,
@@ -76,7 +79,7 @@ export const POST = withTenantContext(async function(request) {
       exactPhrase: body.exactPhrase,
       excludeWords: body.excludeWords,
       website: body.website,
-      intitle: body.intitle,
+      intitle: intitleValue,
       dateFilter: body.dateFilter,
       urls: body.urls,
       tenantId: tenantContext.tenantId, // Add tenant context
