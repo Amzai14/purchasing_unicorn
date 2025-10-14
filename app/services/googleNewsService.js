@@ -449,7 +449,11 @@ export async function fetchGoogleNewsArticles(feed) {
   try {
     // Utiliser l'API interne pour éviter les problèmes CORS
     // IMPORTANT: Utiliser une URL absolue côté serveur
-    const origin = typeof window === 'undefined' ? (process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000') : '';
+    const origin = typeof window === 'undefined'
+      ? (process.env.NEXT_PUBLIC_BASE_URL
+         || process.env.NEXT_PUBLIC_API_URL
+         || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000'))
+      : '';
     const apiUrl = `${origin}/api/rss?url=${encodeURIComponent(googleNewsUrl)}&feedId=${encodeURIComponent(feed.id || 'google-news')}`;
     
     console.log(`Using internal API: ${apiUrl}`);
