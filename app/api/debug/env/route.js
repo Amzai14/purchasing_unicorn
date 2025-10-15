@@ -14,10 +14,11 @@ export async function GET() {
       VERCEL_REGION: process.env.VERCEL_REGION,
       MONGODB_URI: process.env.MONGODB_URI ? 'SET' : 'NOT SET',
       MONGODB_URL: process.env.MONGODB_URL ? 'SET' : 'NOT SET',
+      MONGO_URI: process.env.MONGO_URI ? 'SET' : 'NOT SET',
       DATABASE_URL: process.env.DATABASE_URL ? 'SET' : 'NOT SET',
       NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET ? 'SET' : 'NOT SET',
       NEXTAUTH_URL: process.env.NEXTAUTH_URL,
-      hasMongoUri: !!(process.env.MONGODB_URI || process.env.MONGODB_URL || process.env.DATABASE_URL),
+      hasMongoUri: !!(process.env.MONGODB_URI || process.env.MONGODB_URL || process.env.MONGO_URI || process.env.DATABASE_URL),
       timestamp: new Date().toISOString()
     };
 

@@ -21,11 +21,12 @@ async function dbConnect() {
     const MONGODB_URI =
       process.env.MONGODB_URI ||
       process.env.MONGODB_URL ||
+      process.env.MONGO_URI ||
       process.env.DATABASE_URL;
 
     if (!MONGODB_URI) {
       throw new Error(
-        'Please define the MONGODB_URI (or MONGODB_URL/DATABASE_URL) environment variable inside .env.local or Vercel project settings'
+        'Please define the MONGODB_URI (or MONGODB_URL/MONGO_URI/DATABASE_URL) environment variable inside .env.local or Vercel project settings'
       );
     }
 

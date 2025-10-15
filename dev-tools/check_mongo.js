@@ -6,9 +6,16 @@ import dbConnect from './lib/mongodb.js';
 
 async function checkMongoConnection() {
   try {
-    console.log('MONGODB_URI from process.env:', process.env.MONGODB_URI ? '[DEFINED]' : '[UNDEFINED]');
-    if (!process.env.MONGODB_URI) {
-      throw new Error('MONGODB_URI is not defined in process.env.');
+    const mongoUri = process.env.MONGODB_URI || process.env.MONGODB_URL || process.env.MONGO_URI || process.env.DATABASE_URL;
+    console.log('MongoDB URI from process.env:', mongoUri ? '[DEFINED]' : '[UNDEFINED]');
+    console.log('Available env vars:', {
+      MONGODB_URI: process.env.MONGODB_URI ? '[DEFINED]' : '[UNDEFINED]',
+      MONGODB_URL: process.env.MONGODB_URL ? '[DEFINED]' : '[UNDEFINED]',
+      MONGO_URI: process.env.MONGO_URI ? '[DEFINED]' : '[UNDEFINED]',
+      DATABASE_URL: process.env.DATABASE_URL ? '[DEFINED]' : '[UNDEFINED]'
+    });
+    if (!mongoUri) {
+      throw new Error('No MongoDB connection string found in environment variables (MONGODB_URI, MONGODB_URL, MONGO_URI, or DATABASE_URL).');
     }
     console.log('Attempting to connect to MongoDB...');
     await dbConnect();

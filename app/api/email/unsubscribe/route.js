@@ -2,13 +2,14 @@ import { NextResponse } from 'next/server';
 
 // Fonction pour sauvegarder un désabonnement
 async function saveUnsubscribe(token, email) {
-  if (!process.env.MONGODB_URI) {
+  const mongoUri = process.env.MONGODB_URI || process.env.MONGODB_URL || process.env.MONGO_URI || process.env.DATABASE_URL;
+  if (!mongoUri) {
     return;
   }
 
   try {
     const { MongoClient } = require('mongodb');
-    const client = new MongoClient(process.env.MONGODB_URI);
+    const client = new MongoClient(mongoUri);
     await client.connect();
     
     const db = client.db();
@@ -27,13 +28,14 @@ async function saveUnsubscribe(token, email) {
 
 // Fonction pour vérifier si un email est désabonné
 async function isUnsubscribed(email) {
-  if (!process.env.MONGODB_URI) {
+  const mongoUri = process.env.MONGODB_URI || process.env.MONGODB_URL || process.env.MONGO_URI || process.env.DATABASE_URL;
+  if (!mongoUri) {
     return false;
   }
 
   try {
     const { MongoClient } = require('mongodb');
-    const client = new MongoClient(process.env.MONGODB_URI);
+    const client = new MongoClient(mongoUri);
     await client.connect();
     
     const db = client.db();
