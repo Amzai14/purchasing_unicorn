@@ -270,6 +270,14 @@ export async function addFeed(feed) {
   }
 
   const data = await response.json();
+  // Persist created feed id to avoid duplicate creations if user resubmits
+  try {
+    const created = data.feed || {};
+    if (created.id || created._id) {
+      const createdId = String(created.id || created._id);
+      sessionStorage.setItem('lastCreatedFeedId', createdId);
+    }
+  } catch {}
   return data.feed;
 }
 

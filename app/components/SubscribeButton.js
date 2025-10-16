@@ -1,10 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useAuth } from '../hooks/useAuth';
+import { useSession } from 'next-auth/react';
 
 export default function SubscribeButton({ priceId, className = '' }) {
-  const { user, isAuthenticated } = useAuth();
+  const { data: session } = useSession();
+  const user = session?.user;
+  const isAuthenticated = !!session?.user;
   const [loading, setLoading] = useState(false);
 
   const handleSubscribe = async () => {

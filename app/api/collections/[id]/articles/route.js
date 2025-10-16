@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { dbConnect } from '@/lib/mongodb';
 import { Collection } from '@/models/Collection';
-import { verifyAuth, createAuthResponse } from '@/lib/auth';
+import { auth } from '../../../../../auth';
+import { withTenantContext } from '@/lib/tenantContext';
 import { getUserTeamContext, checkCollectionAccess } from '@/utils/collectionPermissions';
 import mongoose from 'mongoose';
 
@@ -15,7 +16,7 @@ import mongoose from 'mongoose';
  * Récupérer les articles d'une collection
  * @param {string} id - ID de la collection
  */
-export async function GET(request, { params }) {
+export const GET = withTenantContext(async function(request, { params }) {
   try {
     const { id } = await params;
     
@@ -35,18 +36,26 @@ export async function GET(request, { params }) {
     }
     
     // Verify authentication
-    const authResult = await verifyAuth(request);
-    const authError = createAuthResponse(authResult);
-    if (authError) return authError;
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
     
-    const userId = authResult.user.id;
+    const { tenantContext } = request;
+    const userId = session.user.id;
     
     await dbConnect();
     
     // Get user's team context for sharing permissions
     const teamContext = await getUserTeamContext(userId);
     
-    const collection = await Collection.findById(id);
+    const collection = await Collection.findOne({ 
+      _id: id, 
+      tenantId: tenantContext.tenantId 
+    });
     
     if (!collection || collection.status === 'deleted') {
       return NextResponse.json(
@@ -56,7 +65,7 @@ export async function GET(request, { params }) {
     }
     
     // Check authorization - user needs view permission
-    const access = checkCollectionAccess(collection, userId, teamContext, authResult.user.role);
+    const access = checkCollectionAccess(collection, userId, teamContext, session.user.role);
     if (!access.canView) {
       return NextResponse.json(
         { success: false, error: 'Accès non autorisé' },
@@ -75,13 +84,13 @@ export async function GET(request, { params }) {
       { status: 500 }
     );
   }
-}
+});
 
 /**
  * Ajouter un article à une collection
  * @param {string} id - ID de la collection
  */
-export async function POST(request, { params }) {
+export const POST = withTenantContext(async function(request, { params }) {
   try {
     const { id } = await params;
     const body = await request.json();
@@ -102,11 +111,16 @@ export async function POST(request, { params }) {
     }
     
     // Verify authentication
-    const authResult = await verifyAuth(request);
-    const authError = createAuthResponse(authResult);
-    if (authError) return authError;
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
     
-    const userId = authResult.user.id;
+    const { tenantContext } = request;
+    const userId = session.user.id;
     
     await dbConnect();
     
@@ -129,7 +143,10 @@ export async function POST(request, { params }) {
       );
     }
     
-    const collection = await Collection.findById(id);
+    const collection = await Collection.findOne({ 
+      _id: id, 
+      tenantId: tenantContext.tenantId 
+    });
     
     if (!collection || collection.status === 'deleted') {
       return NextResponse.json(
@@ -139,7 +156,7 @@ export async function POST(request, { params }) {
     }
     
     // Check authorization - user needs edit or contributor permission to add articles
-    const access = checkCollectionAccess(collection, userId, teamContext, authResult.user.role);
+    const access = checkCollectionAccess(collection, userId, teamContext, session.user.role);
     if (!access.canEdit && !access.canAdd) {
       return NextResponse.json(
         { success: false, error: 'Accès non autorisé - permission d\'ajout requise' },
@@ -202,7 +219,7 @@ export async function POST(request, { params }) {
       { status: 500 }
     );
   }
-}
+});
 
 /**
  * Méthodes non autorisées

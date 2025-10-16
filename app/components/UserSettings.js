@@ -11,7 +11,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { useAuth } from '../hooks/useAuth';
+import { useSession, signOut } from 'next-auth/react';
 import { getUserSettings, saveUserSettings } from '../services/userService';
 import { 
   BellIcon, 
@@ -24,7 +24,7 @@ import {
 import DataExportImport from './DataExportImport';
 
 export default function UserSettings({ isOpen, onClose }) {
-  const { logout } = useAuth();
+  const { data: session } = useSession();
   const [settings, setSettings] = useState({
     // Notifications
     notifications: {
@@ -109,7 +109,7 @@ export default function UserSettings({ isOpen, onClose }) {
 
   const handleLogout = async () => {
     try {
-      await logout();
+      await signOut({ callbackUrl: '/signin' });
       onClose();
     } catch (error) {
       console.error('Erreur lors de la déconnexion:', error);

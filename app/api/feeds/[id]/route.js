@@ -1,13 +1,36 @@
 import { NextResponse } from "next/server";
+import mongoose from "mongoose";
 import { dbConnect } from "@/lib/mongodb";
 import Feed from "@/models/Feed";
+import { withTenantContext } from "@/lib/tenantContext";
+import { auth } from "../../../../auth";
 
-export async function GET(request, { params }) {
+export const GET = withTenantContext(async function(request, { params }) {
   const { id } = params;
 
   try {
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
     await dbConnect();
-    const feed = await Feed.findOne({ id: id });
+
+    const { tenantContext } = request;
+    const tenantCandidates = [
+      tenantContext?.organization?.tenantId,
+      tenantContext?.tenantId ? String(tenantContext.tenantId) : null,
+    ].filter(Boolean);
+
+    const orClauses = [{ id }];
+    if (typeof id === 'string' && id.length === 24 && mongoose.Types.ObjectId.isValid(id)) {
+      orClauses.push({ _id: new mongoose.Types.ObjectId(id) });
+    }
+
+    const feed = await Feed.findOne({
+      $or: orClauses,
+      ...(tenantCandidates.length > 0 ? { tenantId: { $in: tenantCandidates } } : {}),
+    });
 
     if (!feed) {
       return NextResponse.json({ success: false, error: "Feed not found" }, { status: 404 });
@@ -18,17 +41,36 @@ export async function GET(request, { params }) {
     console.error("Erreur GET /api/feeds/[id]:", error);
     return NextResponse.json({ success: false, error: "Erreur serveur" }, { status: 500 });
   }
-}
+});
 
-export async function PUT(request, { params }) {
+export const PUT = withTenantContext(async function(request, { params }) {
   const { id } = params;
   
   try {
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
     await dbConnect();
     const body = await request.json();
-    
-    // Find the existing feed
-    const existingFeed = await Feed.findOne({ id: id });
+
+    const { tenantContext } = request;
+    const tenantCandidates = [
+      tenantContext?.organization?.tenantId,
+      tenantContext?.tenantId ? String(tenantContext.tenantId) : null,
+    ].filter(Boolean);
+
+    const orClauses = [{ id }];
+    if (typeof id === 'string' && id.length === 24 && mongoose.Types.ObjectId.isValid(id)) {
+      orClauses.push({ _id: new mongoose.Types.ObjectId(id) });
+    }
+
+    // Find the existing feed with tenant filter
+    const existingFeed = await Feed.findOne({
+      $or: orClauses,
+      ...(tenantCandidates.length > 0 ? { tenantId: { $in: tenantCandidates } } : {}),
+    });
     
     if (!existingFeed) {
       return NextResponse.json(
@@ -81,4 +123,4 @@ export async function PUT(request, { params }) {
       { status: 500 }
     );
   }
-}
+});

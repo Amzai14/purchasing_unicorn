@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import { dbConnect } from '@/lib/mongodb';
 import { Notification } from '@/models/Notification';
-import { verifyAuth, createAuthResponse } from '@/lib/auth';
+import { auth } from '../../../auth';
 import { withTenantContext } from '@/lib/tenantContext';
 
 // Force dynamic rendering for this route
@@ -16,13 +16,17 @@ export const dynamic = 'force-dynamic';
 
 export const GET = withTenantContext(async function(request) {
   try {
-    // Verify authentication
-    const authResult = await verifyAuth(request);
-    const authError = createAuthResponse(authResult);
-    if (authError) return authError;
+    // Verify authentication using NextAuth
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
     
     const { tenantContext } = request;
-    const userId = authResult.user.id;
+    const userId = session.user.id;
     console.log('[API notifications] Fetching notifications for user:', userId);
     
     await dbConnect();
@@ -73,13 +77,17 @@ export const GET = withTenantContext(async function(request) {
 
 export const PUT = withTenantContext(async function(request) {
   try {
-    // Verify authentication
-    const authResult = await verifyAuth(request);
-    const authError = createAuthResponse(authResult);
-    if (authError) return authError;
+    // Verify authentication using NextAuth
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
     
     const { tenantContext } = request;
-    const userId = authResult.user.id;
+    const userId = session.user.id;
     const body = await request.json();
     const { notificationIds, markAllAsRead } = body;
     

@@ -14,7 +14,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { registerUser } from '../services/authService';
+import { signIn } from 'next-auth/react';
+import LandingHeader from '../components/LandingHeader';
+import LandingFooter from '../components/LandingFooter';
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -54,29 +56,52 @@ export default function SignUpPage() {
     }
     setLoading(true);
     try {
-      const res = await registerUser({
-        email: form.email,
-        password: form.password,
-        firstName: form.firstName,
-        lastName: form.lastName,
-        company: form.company,
-        organizationName: form.organizationName,
+      // Create user account
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: form.email,
+          password: form.password,
+          firstName: form.firstName,
+          lastName: form.lastName,
+          company: form.company,
+          organizationName: form.organizationName,
+        }),
       });
-      if (res.success) {
-        router.push('/dashboard');
+      
+      const data = await res.json();
+      
+      if (data.success) {
+        // Auto sign-in after successful registration
+        const signInResult = await signIn('credentials', {
+          email: form.email,
+          password: form.password,
+          redirect: false
+        });
+        
+        if (signInResult?.ok) {
+          router.push('/dashboard');
+        } else {
+          setError('Compte créé mais erreur de connexion. Veuillez vous connecter manuellement.');
+        }
       } else {
-        setError(res.error || 'Erreur inconnue');
+        setError(data.error || 'Erreur lors de la création du compte');
       }
     } catch (err) {
       console.error(err);
-      setError(err.message);
+      setError('Erreur de connexion. Veuillez réessayer.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900 p-4">
+    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
+      <LandingHeader />
+      <div className="flex items-center justify-center p-4 pt-24">
       <form
         onSubmit={handleSubmit}
         className="w-full max-w-md bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 space-y-6"
@@ -181,6 +206,8 @@ export default function SignUpPage() {
           </Link>
         </p>
       </form>
+      </div>
+      <LandingFooter />
     </div>
   );
 }

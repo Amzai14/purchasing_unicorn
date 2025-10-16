@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { useAuth } from '../hooks/useAuth';
+import { useSession } from 'next-auth/react';
 
 /**
  * Composant de protection d'authentification premium
@@ -15,11 +15,14 @@ import { useAuth } from '../hooks/useAuth';
  * - Aucun message visible
  */
 export default function PremiumAuthGuard({ children, fallback = null }) {
-  const { isAuthenticated, isInitialized } = useAuth();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const pathname = usePathname();
   const [shouldRedirect, setShouldRedirect] = useState(false);
   const redirectedRef = useRef(false);
+
+  const isAuthenticated = !!session?.user;
+  const isInitialized = status !== 'loading';
 
   useEffect(() => {
     // Ne pas rediriger si on est sur la homepage, signin, ou signup
@@ -46,10 +49,13 @@ export default function PremiumAuthGuard({ children, fallback = null }) {
  * Hook pour une protection d'authentification transparente
  */
 export function usePremiumAuth(redirectTo = '/signin') {
-  const { isAuthenticated, isInitialized } = useAuth();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const redirectedRef = useRef(false);
   const pathname = usePathname();
+
+  const isAuthenticated = !!session?.user;
+  const isInitialized = status !== 'loading';
 
   useEffect(() => {
     // Ne pas rediriger si on est sur la homepage, signin, ou signup

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { verifyAuth, createAuthResponse } from '@/lib/auth';
+import { auth } from '../../../../../auth';
 import { getOrganization } from '@/services/organizationService';
 
 /**
@@ -8,15 +8,20 @@ import { getOrganization } from '@/services/organizationService';
  */
 export async function GET(request, { params }) {
   try {
-    const authResult = await verifyAuth(request);
-    const authError = createAuthResponse(authResult);
-    if (authError) return authError;
+    // Verify authentication using NextAuth
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
 
     const { tenantId } = params;
-    const userId = authResult.user.id;
+    const userId = session.user.id;
 
     // Check if user has access to this organization
-    if (authResult.user.tenantId !== tenantId && authResult.user.role !== 'superadmin') {
+    if (session.user.tenantId !== tenantId && session.user.role !== 'superadmin') {
       return NextResponse.json(
         { success: false, error: 'Access denied' },
         { status: 403 }

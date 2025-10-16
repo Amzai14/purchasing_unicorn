@@ -2,31 +2,27 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from './hooks/useAuth';
+import { useSession } from 'next-auth/react';
 import LandingPage from './components/LandingPage';
 import LoadingSpinner from './components/LoadingSpinner';
 
 export default function Home() {
-  const { isAuthenticated, isInitialized } = useAuth();
+  const { status } = useSession(); // 'loading' | 'authenticated' | 'unauthenticated'
   const router = useRouter();
 
   useEffect(() => {
-    // Si l'utilisateur est connecté et que l'authentification est initialisée, rediriger vers le dashboard
-    if (isInitialized && isAuthenticated) {
+    if (status === 'authenticated') {
       router.replace('/dashboard');
     }
-  }, [isAuthenticated, isInitialized, router]);
+  }, [status, router]);
 
-  // Afficher un spinner pendant la vérification d'authentification
-  if (!isInitialized) {
+  if (status === 'loading') {
     return <LoadingSpinner />;
   }
 
-  // Si l'utilisateur est connecté, ne pas afficher la landing page
-  if (isAuthenticated) {
+  if (status === 'authenticated') {
     return <LoadingSpinner />;
   }
 
-  // Afficher la landing page seulement pour les utilisateurs non connectés
   return <LandingPage />;
 }

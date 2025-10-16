@@ -9,16 +9,16 @@ const TEAM_ROLE_PERMISSION_MAP = {
 };
 
 const PERMISSION_DETAILS = {
-  owner: { level: 6, canView: true, canEdit: true, canDelete: true, canAdd: true, canComment: true, isOwner: true },
-  'team-owner': { level: 5, canView: true, canEdit: true, canDelete: true, canAdd: true, canComment: true },
-  admin: { level: 5, canView: true, canEdit: true, canDelete: true, canAdd: true, canComment: true }, // System admin only
-  'team-admin': { level: 4, canView: true, canEdit: true, canDelete: true, canAdd: true, canComment: true },
-  edit: { level: 3, canView: true, canEdit: true, canDelete: true, canAdd: true, canComment: true },
-  'team-member': { level: 3, canView: true, canEdit: true, canDelete: true, canAdd: true, canComment: true },
-  contributor: { level: 2.5, canView: true, canEdit: false, canDelete: false, canAdd: true, canComment: true }, // New level
-  comment: { level: 2, canView: true, canEdit: false, canDelete: false, canAdd: false, canComment: true },
-  'team-viewer': { level: 2, canView: true, canEdit: false, canDelete: false, canAdd: false, canComment: false },
-  view: { level: 1, canView: true, canEdit: false, canDelete: false, canAdd: false, canComment: false }
+  owner: { level: 6, canView: true, canEdit: true, canDelete: true, canAdd: true, canComment: true, canAddCollaborator: true, canManageSharing: true, isOwner: true },
+  'team-owner': { level: 5, canView: true, canEdit: true, canDelete: true, canAdd: true, canComment: true, canAddCollaborator: true, canManageSharing: true },
+  admin: { level: 5, canView: true, canEdit: true, canDelete: true, canAdd: true, canComment: true, canAddCollaborator: true, canManageSharing: true }, // System admin only
+  'team-admin': { level: 4, canView: true, canEdit: true, canDelete: true, canAdd: true, canComment: true, canAddCollaborator: true, canManageSharing: true },
+  edit: { level: 3, canView: true, canEdit: true, canDelete: true, canAdd: true, canComment: true, canAddCollaborator: false, canManageSharing: false },
+  'team-member': { level: 3, canView: true, canEdit: true, canDelete: true, canAdd: true, canComment: true, canAddCollaborator: false, canManageSharing: false },
+  contributor: { level: 2.5, canView: true, canEdit: false, canDelete: false, canAdd: true, canComment: true, canAddCollaborator: false, canManageSharing: false }, // New level
+  comment: { level: 2, canView: true, canEdit: false, canDelete: false, canAdd: false, canComment: true, canAddCollaborator: false, canManageSharing: false },
+  'team-viewer': { level: 2, canView: true, canEdit: false, canDelete: false, canAdd: false, canComment: false, canAddCollaborator: false, canManageSharing: false },
+  view: { level: 1, canView: true, canEdit: false, canDelete: false, canAdd: false, canComment: false, canAddCollaborator: false, canManageSharing: false }
 };
 
 function normalizeId(value) {
@@ -115,6 +115,8 @@ function applyPermission(access, key) {
   access.canDelete = access.canDelete || permission.canDelete;
   access.canAdd = access.canAdd || permission.canAdd;
   access.canComment = access.canComment || permission.canComment;
+  access.canAddCollaborator = access.canAddCollaborator || permission.canAddCollaborator;
+  access.canManageSharing = access.canManageSharing || permission.canManageSharing;
 
   if (permission.isOwner) {
     access.isOwner = true;
@@ -202,6 +204,8 @@ export function checkCollectionAccess(collection, userId, teamInput, userRole = 
       canDelete: false,
       canAdd: false,
       canComment: false,
+      canAddCollaborator: false,
+      canManageSharing: false,
       permission: null,
       isOwner: false,
       level: 0
@@ -269,6 +273,8 @@ export function checkCollectionAccess(collection, userId, teamInput, userRole = 
       canDelete: false,
       canAdd: false,
       canComment: false,
+      canAddCollaborator: false,
+      canManageSharing: false,
       permission: null,
       isOwner: false
     };

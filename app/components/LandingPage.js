@@ -5,6 +5,8 @@ import Link from 'next/link';
 
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
+import LandingHeader from './LandingHeader';
+import LandingFooter from './LandingFooter';
 
 const HERO_CHIPS = [
   {
@@ -80,37 +82,10 @@ const AI_DIFFERENTIATORS = [
   },
 ];
 
-const FOOTER_LINKS = [
-  {
-    title: 'Product',
-    links: ['Executive Dashboard', 'Source Intelligence', 'Collections', 'API'],
-  },
-  {
-    title: 'Resources',
-    links: ['Customer Stories', 'Security', 'Compliance', 'Documentation'],
-  },
-  {
-    title: 'Company',
-    links: ['About', 'Careers', 'Newsroom', 'Contact'],
-  },
-  {
-    title: 'Legal',
-    links: ['Privacy', 'Terms', 'Subprocessors', 'Status'],
-  },
-];
 
 export default function LandingPage() {
-  const [isScrolled, setIsScrolled] = useState(false);
   const [activeChip, setActiveChip] = useState(HERO_CHIPS[0]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   const chipStats = useMemo(() => {
     return HERO_CHIPS.reduce((acc, chip) => {
@@ -132,30 +107,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen w-full bg-brand-background text-foreground">
-      <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${isScrolled ? 'backdrop-blur bg-brand-background/90 border-b border-border/60' : 'bg-brand-background'}`}
-      >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand-primary text-sm font-semibold text-brand-primary-foreground shadow-sm">AN</span>
-            <span className="font-display text-lg font-semibold">AchatNews</span>
-          </Link>
-          <div className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
-            <Link href="#platform" className="hover:text-foreground">Platform</Link>
-            <Link href="#solutions" className="hover:text-foreground">Solutions</Link>
-            <Link href="#pricing" className="hover:text-foreground">Pricing</Link>
-            <Link href="#resources" className="hover:text-foreground">Resources</Link>
-          </div>
-          <div className="flex items-center gap-3">
-            <Link href="/signin" className="hidden text-sm text-muted-foreground hover:text-foreground sm:block">
-              Se connecter
-            </Link>
-            <Button asChild variant="primary" size="sm">
-              <Link href="/signup">Créer un compte</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <LandingHeader />
 
       <main className="pt-24">
         {/* Hero */}
@@ -363,31 +315,7 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer id="resources" className="border-t border-border/60 bg-brand-background py-16">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-5">
-          <div className="space-y-4">
-            <span className="font-display text-lg font-semibold">AchatNews</span>
-            <p className="text-sm text-muted-foreground">
-              The procurement intelligence platform trusted by global sourcing teams.
-            </p>
-            <div className="text-sm text-muted-foreground">© {new Date().getFullYear()} AchatNews</div>
-          </div>
-          {FOOTER_LINKS.map((column) => (
-            <div key={column.title} className="space-y-4">
-              <h4 className="text-sm font-semibold text-foreground">{column.title}</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                {column.links.map((link) => (
-                  <li key={link}>
-                    <a href="#" className="transition hover:text-foreground">
-                      {link}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </footer>
+      <LandingFooter />
     </div>
   );
 }

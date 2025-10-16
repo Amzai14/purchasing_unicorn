@@ -13,6 +13,7 @@ import {
 
 import { addFeed, updateFeed } from "../services/feedManagerService";
 import { getArticlesForFeed, formatRelativeTime } from "../services/feedService";
+import { toast } from 'sonner';
 
 /* ---------- Preview Modal ---------- */
 function PreviewModal({ open, onClose, articles, loading, filters }) {
@@ -199,12 +200,12 @@ export default function PremiumFeedForm({
       const payload = buildFeedPayload();
       if (mode === "edit" && feed) {
         const updatedFeed = await updateFeed(feed.id, payload);
-        // Call onFeedAdded for backward compatibility (used in page.js)
-        if (onFeedAdded) onFeedAdded(updatedFeed);
+        toast.success('Feed mis à jour avec succès!');
         if (onFeedUpdated) onFeedUpdated(updatedFeed);
         if (onClose) onClose();
       } else {
         const newFeed = await addFeed(payload);
+        toast.success('Feed créé avec succès!');
         if (onFeedAdded) onFeedAdded(newFeed);
         if (onClose) onClose();
       }

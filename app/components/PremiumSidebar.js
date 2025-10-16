@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useAuth } from '../hooks/useAuth';
+import { useSession, signOut } from 'next-auth/react';
 import { 
   HomeIcon,
   ActivityLogIcon,
@@ -110,11 +110,12 @@ const quickActions = [
 
 export function PremiumSidebar() {
   const pathname = usePathname();
-  const { user, logout } = useAuth();
+  const { data: session } = useSession();
+  const user = session?.user;
 
   const handleLogout = async () => {
     try {
-      await logout();
+      await signOut({ callbackUrl: '/signin' });
     } catch (error) {
       console.error('Logout error:', error);
     }

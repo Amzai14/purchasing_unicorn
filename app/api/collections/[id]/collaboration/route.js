@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import { dbConnect } from '../../../../lib/mongodb.js';
 import { Collection } from '../../../../models/Collection.js';
-import { verifyAuth, createAuthResponse } from '../../../../lib/auth.js';
+import { auth } from '../../../../../auth';
+import { withTenantContext } from '../../../../lib/tenantContext';
 import { getUserTeamContext, checkCollectionAccess } from '../../../../../utils/collectionPermissions.js';
 
 function normalizeUser(userDoc) {
@@ -69,7 +70,7 @@ function buildCollaborators(collection) {
     .filter(Boolean);
 }
 
-export async function GET(request, { params }) {
+export const GET = withTenantContext(async function(request, { params }) {
   try {
     const { id } = params || {};
     const { searchParams } = new URL(request.url);
@@ -93,20 +94,27 @@ export async function GET(request, { params }) {
       );
     }
 
-    const authResult = await verifyAuth(request);
-    const authError = createAuthResponse(authResult);
-    if (authError) {
-      return authError;
+    // Verify authentication
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
     }
 
-    const userId = authResult.user.id;
+    const { tenantContext } = request;
+    const userId = session.user.id;
 
     await dbConnect();
 
     const teamContext = await getUserTeamContext(userId);
 
     // Fetch base collection without heavy population of collaboration arrays
-    const collection = await Collection.findById(id)
+    const collection = await Collection.findOne({ 
+      _id: id, 
+      tenantId: tenantContext.tenantId 
+    })
       .select('name description color icon owner team status sharing collaboration.lastCommentAt collaboration.lastActivityAt stats settings')
       .populate([
         { path: 'owner', select: 'firstName lastName email avatar role' },
@@ -121,14 +129,14 @@ export async function GET(request, { params }) {
       );
     }
 
-    const access = checkCollectionAccess(collection, userId, teamContext, authResult.user.role, authResult.user.organizationRole);
+    const access = checkCollectionAccess(collection, userId, teamContext, session.user.role, session.user.organizationRole);
     
     // Compute safe ownerId and log
     const ownerId = (collection.owner?._id || collection.owner)?.toString?.() || null;
     console.log(`[API /api/collections/${id}/collaboration] Access check:`, {
       collectionId: id,
       userId,
-      userRole: authResult.user.role,
+      userRole: session.user.role,
       collectionOwner: ownerId,
       isOwner: ownerId === userId,
       teamContext,
@@ -274,6 +282,10 @@ export async function GET(request, { params }) {
         canView: access.canView,
         canEdit: access.canEdit,
         canDelete: access.canDelete,
+        canAdd: access.canAdd,
+        canComment: access.canComment,
+        canAddCollaborator: access.canAddCollaborator,
+        canManageSharing: access.canManageSharing,
         isOwner: access.isOwner,
         canManage: access.isOwner || access.permission === 'admin' || access.permission === 'edit',
         currentUserId: userId,
@@ -302,4 +314,4 @@ export async function GET(request, { params }) {
       { status: 500 }
     );
   }
-}
+});

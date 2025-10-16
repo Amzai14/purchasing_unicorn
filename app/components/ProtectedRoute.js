@@ -2,14 +2,16 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '../hooks/useAuth';
+import { useSession } from 'next-auth/react';
 
 /**
  * Composant de protection de route
  * Redirige automatiquement vers /signin si l'utilisateur n'est pas authentifié
  */
 export default function ProtectedRoute({ children, redirectTo = '/signin' }) {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { data: session, status } = useSession();
+  const isAuthenticated = !!session?.user;
+  const isLoading = status === 'loading';
   const router = useRouter();
 
   useEffect(() => {

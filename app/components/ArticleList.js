@@ -103,11 +103,25 @@ export default function ArticleList({
       console.log('[ArticleList] Mode newsfeed - tous les articles');
     } else if (selectedFeedId) {
       articlesToShow = allArticlesProp.filter(article => {
-        // on tolÃ¨re plusieurs conventions de nommage
-        const fid =
-          article.feedId ||
-          (article.feed && (article.feed.id || article.feed._id));
-        return String(fid) === String(selectedFeedId);
+        // tolerate multiple conventions + normalize ObjectIds
+        const raw = article.feedId || (article.feed && (article.feed.id || article.feed._id));
+        const fid = raw && typeof raw === 'object' && raw.toString ? raw.toString() : raw;
+        const matches = String(fid) === String(selectedFeedId);
+        
+        // Debug logging for first few articles
+        if (allArticlesProp.indexOf(article) < 3) {
+          console.log('[ArticleList] Debug filtering:', {
+            articleIndex: allArticlesProp.indexOf(article),
+            articleFeedId: article.feedId,
+            articleFeed: article.feed,
+            raw,
+            fid,
+            selectedFeedId,
+            matches
+          });
+        }
+        
+        return matches;
       });
       console.log(`[ArticleList] Filtrage par feedId ${selectedFeedId}: ${articlesToShow.length} articles`);
     } else {

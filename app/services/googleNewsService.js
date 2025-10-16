@@ -317,7 +317,7 @@ export async function ingestGoogleNews(fullQuery, options = {}) {
       headers: {
         'User-Agent': 'Mozilla/5.0 (compatible; AchatNews/1.0; +https://achatnews.com)'
       },
-      signal: AbortSignal.timeout(15000)
+      signal: AbortSignal.timeout(10000)
     });
     
     if (!response.ok) {
@@ -502,7 +502,7 @@ export async function fetchGoogleNewsArticles(feed) {
           headers: {
             'Content-Type': 'application/json'
           },
-          signal: AbortSignal.timeout(20000)
+          signal: AbortSignal.timeout(10000)
         });
 
         if (!response.ok) {
@@ -579,7 +579,7 @@ export async function fetchGoogleNewsArticles(feed) {
             headers: {
               'Content-Type': 'application/json'
             },
-            signal: AbortSignal.timeout(20000)
+            signal: AbortSignal.timeout(10000)
           });
 
           if (!retryResponse.ok) {

@@ -5,15 +5,44 @@ import dbConnect from '@/lib/mongodb';
 
 /**
  * Extract tenant information from request
- * Primary method: subdomain extraction
- * Fallback: JWT token tenantId
+ * Primary method: NextAuth session
+ * Fallback: subdomain extraction
  */
 export async function getTenantFromRequest(request) {
   try {
     // Ensure DB connection is established before any queries
     await dbConnect();
     
-    // Method 1: Extract from subdomain
+    // Method 1: Extract from NextAuth session
+    try {
+      const { auth } = await import('../../auth');
+      const session = await auth();
+      if (session?.user?.tenantId) {
+        let organization = null;
+        const tenantIdValue = session.user.tenantId;
+        
+        // Try ObjectId lookup first when it looks like one
+        if (typeof tenantIdValue === 'string' && tenantIdValue.length === 24) {
+          try { organization = await Organization.findById(tenantIdValue); } catch (_) {}
+        }
+        // Fallback to legacy string tenantId lookup
+        if (!organization) {
+          try { organization = await Organization.findOne({ tenantId: tenantIdValue }); } catch (_) {}
+        }
+        if (organization) {
+          return { 
+            tenantId: organization._id, 
+            organization, 
+            source: 'nextauth_session',
+            user: session.user
+          };
+        }
+      }
+    } catch (authError) {
+      console.log('[tenantContext.getTenantFromRequest] NextAuth not available, trying other methods');
+    }
+    
+    // Method 2: Extract from subdomain
     const host = request.headers.get('host') || '';
     const subdomain = extractSubdomain(host);
     
@@ -28,7 +57,7 @@ export async function getTenantFromRequest(request) {
       }
     }
 
-    // Method 2: Extract from JWT token (fallback)
+    // Method 3: Extract from JWT token (fallback)
     const authToken = extractAuthToken(request);
     if (authToken) {
       const tokenData = parseAuthToken(authToken);
@@ -68,7 +97,7 @@ export async function getTenantFromRequest(request) {
       }
     }
 
-    // Method 3: Default tenant (for development or single-tenant mode)
+    // Method 4: Default tenant (for development or single-tenant mode)
     const defaultTenantId = process.env.DEFAULT_TENANT_ID || 'default';
     const defaultOrg = await Organization.findByTenantId(defaultTenantId);
     

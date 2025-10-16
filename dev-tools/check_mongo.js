@@ -2,7 +2,7 @@
 import dotenv from 'dotenv';
 dotenv.config({ path: '.env.local' });
 
-import dbConnect from './lib/mongodb.js';
+import dbConnect from '../lib/mongodb.js';
 
 async function checkMongoConnection() {
   try {

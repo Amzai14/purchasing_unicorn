@@ -26,7 +26,7 @@ import { validateArticle, normalizeArticleId } from '../utils/collectionHelpers'
 
 import { useNotification } from './Notification';
 
-import { useAuth } from '../hooks/useAuth';
+import { useSession } from 'next-auth/react';
 
 import { Loader2 } from 'lucide-react'; // Assuming lucide-react for LoadingSpinner
 
@@ -63,7 +63,9 @@ export default function CollectionSelector({ article, onClose, onAdded }) {
 
   const { showSuccess, showError, showWarning } = useNotification();
 
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { data: session, status } = useSession();
+  const isAuthenticated = !!session?.user;
+  const authLoading = status === 'loading';
 
   
 

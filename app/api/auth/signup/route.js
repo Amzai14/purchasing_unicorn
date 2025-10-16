@@ -1,41 +1,20 @@
-/**
- * API d'authentification - Endpoint d'inscription
- * 
- * POST /api/auth/signup
- * Body: { email, password, firstName, lastName, company? }
- * Response: { success: boolean, user?: object, error?: string }
- */
-
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import { dbConnect } from '../../../lib/mongodb.js';
-import User from '../../../models/User.js';
-import Organization from '../../../models/Organization.js';
-import { createOrganization } from '../../../services/organizationService.js';
-import { sendWelcomeEmail } from '../../../lib/emailTemplates.js';
+import { dbConnect } from '@/lib/mongodb';
+import User from '@/models/User';
+import Organization from '@/models/Organization';
 
 export async function POST(request) {
   try {
     const { email, password, firstName, lastName, company, organizationName } = await request.json();
 
-    // Validation des champs
-    if (!email || !password || !firstName || !lastName || !company) {
+    // Validation
+    if (!email || !password || !firstName || !lastName) {
       return NextResponse.json(
-        { success: false, error: 'Email, mot de passe, prénom, nom et entreprise requis' },
+        { success: false, error: 'Tous les champs obligatoires doivent être remplis' },
         { status: 400 }
       );
     }
 
-    // Validation du format email
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return NextResponse.json(
-        { success: false, error: 'Format d\'email invalide' },
-        { status: 400 }
-      );
-    }
-
-    // Validation du mot de passe
     if (password.length < 8) {
       return NextResponse.json(
         { success: false, error: 'Le mot de passe doit contenir au moins 8 caractères' },
@@ -43,104 +22,98 @@ export async function POST(request) {
       );
     }
 
-    // Connecter à la base de données
+    // Connect to database
     await dbConnect();
 
-    // Vérifier si l'utilisateur existe déjà
-    const existingUser = await User.findOne({ 
-      email: email.toLowerCase() 
-    });
-
+    // Check if user already exists
+    const existingUser = await User.findOne({ email: email.toLowerCase() });
     if (existingUser) {
       return NextResponse.json(
-        { success: false, error: 'Un compte avec cette adresse email existe déjà' },
+        { success: false, error: 'Un compte avec cet email existe déjà' },
         { status: 409 }
       );
     }
 
-    // Create user first
+    // Create user
     const newUser = new User({
       email: email.toLowerCase(),
+      // Let the Mongoose pre-save hook hash the password
       password: password,
       firstName,
       lastName,
       company: company || '',
       role: 'user',
-      tenantId: null, // Will be set after organization creation
-      organizationRole: null, // Will be set to 'owner' after organization creation
-      status: 'active', // Self-serve users are active immediately
+      status: 'active',
       createdAt: new Date(),
       subscriptionStatus: 'inactive'
     });
 
     await newUser.save();
 
-    // Create organization with user as owner
-    const orgName = organizationName || company;
-    const organizationData = {
-      name: orgName,
-      description: `Organization for ${orgName}`,
-      company: {
-        name: company,
-        industry: 'Other',
-        size: 'sme'
+    // Create organization if organizationName is provided
+    let organization = null;
+    if (organizationName) {
+      // Generate a safe subdomain/slug for optional use
+      const slug = organizationName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .substring(0, 50);
+
+      // If an organization with the same slug already exists, attach user to it
+      const existingOrg = await Organization.findOne({ tenantId: slug });
+
+      if (existingOrg) {
+        organization = existingOrg;
+        newUser.tenantId = existingOrg.tenantId;
+        newUser.organizationRole = 'member';
+        await newUser.save();
+      } else {
+        organization = new Organization({
+          name: organizationName,
+          description: `Organization for ${organizationName}`,
+          company: {
+            name: company || organizationName,
+            industry: 'Other',
+            size: 'sme'
+          },
+          owner: newUser._id,
+          // Explicitly set a compliant tenantId (lowercase, numbers, hyphens)
+          tenantId: slug || undefined,
+          subdomain: slug || undefined,
+          createdAt: new Date()
+        });
+
+        await organization.save();
+
+        // Update user with tenantId and organizationRole
+        newUser.tenantId = organization.tenantId;
+        newUser.organizationRole = 'owner';
+        await newUser.save();
       }
-    };
-
-    const organization = await createOrganization(organizationData, newUser._id);
-
-    // Créer les données de session (sans le mot de passe)
-    const sessionData = {
-      id: newUser._id.toString(),
-      email: newUser.email,
-      firstName: newUser.firstName,
-      lastName: newUser.lastName,
-      company: newUser.company,
-      role: newUser.role,
-      tenantId: organization.tenantId,
-      organizationRole: 'owner',
-      loginTime: new Date().toISOString()
-    };
-
-    // Créer un token de session simple
-    const token = btoa(JSON.stringify({
-      userId: newUser._id.toString(),
-      email: newUser.email,
-      tenantId: organization.tenantId,
-      timestamp: Date.now(),
-      expiresAt: Date.now() + (24 * 60 * 60 * 1000) // 24h
-    }));
-
-    // Définir le cookie de session (HttpOnly, Secure)
-    const cookieStore = await cookies();
-    cookieStore.set('auth-token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 24 * 60 * 60, // 24h en secondes
-      path: '/'
-    });
-
-    // Send welcome email (don't await to avoid blocking the response)
-    sendWelcomeEmail({
-      email: newUser.email,
-      firstName: newUser.firstName,
-      organizationName: organization.name
-    }).catch(error => {
-      console.error('Failed to send welcome email:', error);
-      // Don't fail the signup if email fails
-    });
+    }
 
     return NextResponse.json({
       success: true,
-      user: sessionData
+      user: {
+        id: newUser._id.toString(),
+        email: newUser.email,
+        firstName: newUser.firstName,
+        lastName: newUser.lastName,
+        company: newUser.company,
+        role: newUser.role,
+        tenantId: newUser.tenantId,
+        organizationRole: newUser.organizationRole
+      }
     });
 
   } catch (error) {
-    console.error('Erreur lors de l\'inscription:', error);
+    console.error('Signup error:', error);
+    // Surface a safer error in development to help debugging duplicate key errors, etc.
+    const message = process.env.NODE_ENV === 'development' && error?.message ? error.message : 'Erreur interne du serveur';
     return NextResponse.json(
-      { success: false, error: 'Erreur interne du serveur' },
+      { success: false, error: message },
       { status: 500 }
     );
   }
-} 
+}

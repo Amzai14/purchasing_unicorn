@@ -1,19 +1,24 @@
 import { NextResponse } from "next/server";
 import { v4 as uuid } from "uuid";
 import { dbConnect } from "@/lib/mongodb";
-import { verifyAuth, createAuthResponse } from "@/lib/auth";
+import { auth } from "../../../auth";
 import { withTenantContext } from "@/lib/tenantContext";
 import { checkQuota } from "@/services/quotaMiddleware";
 import { incrementUsage } from "@/services/quotaService";
 import Feed from "@/models/Feed";
+import { Article } from "@/models/Article";
 
 /* -------- GET: tous les feeds -------- */
 export const GET = withTenantContext(async function(request) {
   try {
     // Verify authentication
-    const authResult = await verifyAuth(request);
-    const authError = createAuthResponse(authResult);
-    if (authError) return authError;
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
     
     const { tenantContext } = request;
     
@@ -26,7 +31,15 @@ export const GET = withTenantContext(async function(request) {
     
     await dbConnect();
     const feeds = await Feed.find({ tenantId: tenantContext.tenantId });
-    return NextResponse.json({ success: true, data: feeds });
+    
+    // Return feeds without article counts to improve performance
+    // Article counts will be fetched on-demand when viewing individual feeds
+    const feedsData = feeds.map(feed => ({
+      ...feed.toObject(),
+      articleCount: 0 // Default count, will be fetched when needed
+    }));
+    
+    return NextResponse.json({ success: true, data: feedsData });
   } catch (error) {
     console.error("Erreur GET /api/feeds:", error);
     return NextResponse.json({ success: false, error: "Erreur serveur" }, { status: 500 });
@@ -37,9 +50,13 @@ export const GET = withTenantContext(async function(request) {
 export const POST = withTenantContext(async function(request) {
   try {
     // Verify authentication
-    const authResult = await verifyAuth(request);
-    const authError = createAuthResponse(authResult);
-    if (authError) return authError;
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
     
     const { tenantContext } = request;
     
@@ -106,12 +123,23 @@ export const POST = withTenantContext(async function(request) {
 /* -------- DELETE: supprimer un feed -------- */
 export const DELETE = withTenantContext(async function(request) {
   try {
-    // Verify authentication
-    const authResult = await verifyAuth(request);
-    const authError = createAuthResponse(authResult);
-    if (authError) return authError;
+    // Verify authentication using NextAuth
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
     
     const { tenantContext } = request;
+    
+    if (!tenantContext || !tenantContext.tenantId) {
+      return NextResponse.json(
+        { success: false, error: "Tenant context not found" },
+        { status: 400 }
+      );
+    }
     
     await dbConnect();
     const { id } = await request.json();

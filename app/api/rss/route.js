@@ -3,6 +3,23 @@
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { NextResponse } from 'next/server';
 
+// Simple in-memory cache for RSS feeds
+const rssCache = new Map();
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+// Clean up expired cache entries
+function cleanCache() {
+  const now = Date.now();
+  for (const [key, value] of rssCache.entries()) {
+    if (now - value.timestamp > CACHE_TTL) {
+      rssCache.delete(key);
+    }
+  }
+}
+
+// Note: Cache cleanup is handled by the cleanCache function when needed
+// setInterval is not recommended in API routes
+
 // Utilisation de fast-xml-parser pour le parsing RSS.
 
 /**
@@ -310,6 +327,17 @@ export async function GET(request) {
     return NextResponse.json({ error: 'URL de flux manquante' }, { status: 400 });
   }
 
+  // Clean expired cache entries before checking
+  cleanCache();
+  
+  // Check cache first
+  const cacheKey = `${feedUrl}:${feedId}`;
+  const cached = rssCache.get(cacheKey);
+  if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
+    console.log(`[RSS API] Cache hit for: ${feedUrl}`);
+    return NextResponse.json(cached.data);
+  }
+
   // Validation de l'URL
   if (!feedUrl.startsWith('http://') && !feedUrl.startsWith('https://')) {
     console.warn('[RSS API] Relative URL detected, attempting to construct absolute URL');
@@ -333,7 +361,7 @@ export async function GET(request) {
           'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8',
           'Cache-Control': 'no-cache',
         },
-        signal: AbortSignal.timeout(45000), // 45 secondes timeout
+        signal: AbortSignal.timeout(15000), // 15 secondes timeout (réduit pour améliorer les performances)
         redirect: 'follow'
       });
 
@@ -363,6 +391,12 @@ export async function GET(request) {
       if (!articles || articles.length === 0) {
         console.warn(`[RSS] Aucun article trouvé dans ${feedUrl} après parsing avec fast-xml-parser.`);
       }
+
+      // Cache the result
+      rssCache.set(cacheKey, {
+        data: articles,
+        timestamp: Date.now()
+      });
 
       return NextResponse.json(articles);
     } catch (err) {

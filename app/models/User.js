@@ -14,8 +14,8 @@ const UserSchema = new mongoose.Schema({
   password: {
     type: String,
     required: function() {
-      // Password is required unless user has an invitation token (CSV import)
-      return !this.invitationToken;
+      // Password is required unless user has an invitation token (CSV import) or is OAuth user
+      return !this.invitationToken && !this.emailVerified;
     },
     select: false, // Do not return password by default
     minlength: [8, 'Password must be at least 8 characters long'],
@@ -47,6 +47,16 @@ const UserSchema = new mongoose.Schema({
   },
   avatar: {
     type: String,
+  },
+  
+  // NextAuth.js compatibility fields
+  emailVerified: {
+    type: Date,
+    default: null,
+  },
+  image: {
+    type: String,
+    default: null,
   },
 
   // Rôles et permissions

@@ -1,6 +1,6 @@
 'use client';
 
-import { useAuth } from '../hooks/useAuth';
+import { useSession } from 'next-auth/react';
 import { usePremiumAuth } from './PremiumAuthGuard';
 import SmoothTransition from './SmoothTransition';
 
@@ -21,7 +21,8 @@ export default function PremiumRouteGuard({
   fallback = null,
   className = ""
 }) {
-  const { isInitialized } = useAuth();
+  const { status } = useSession();
+  const isInitialized = status !== 'loading';
   const { shouldShowContent } = usePremiumAuth(redirectTo);
 
   // Si l'authentification n'est pas requise, afficher directement

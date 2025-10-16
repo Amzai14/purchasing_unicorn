@@ -21,7 +21,7 @@ import {
 import { Building2, ShieldCheck, LayoutDashboard, Users2, Settings2, BarChart3 } from 'lucide-react';
 
 import { cn } from '../lib/utils';
-import { useAuth } from '../hooks/useAuth';
+import { useSession, signOut } from 'next-auth/react';
 import { usePremiumAuth } from './PremiumAuthGuard';
 import { InstantLink } from './InstantNavigation';
 import CommandPalette from './CommandPalette';
@@ -133,7 +133,8 @@ function openCommandPalette() {
 export default function PremiumShell({ children }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { data: session } = useSession();
+  const user = session?.user;
   const { shouldShowContent } = usePremiumAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -144,23 +145,43 @@ export default function PremiumShell({ children }) {
   const breadcrumbs = useMemo(() => buildBreadcrumbs(pathname), [pathname]);
   const workspaceName = user?.enterprise || 'Global Procurement';
   const userInitials = useMemo(() => {
-    if (!user?.name) return 'U';
-    const [first, second] = user.name.split(' ');
+    if (!user?.firstName && !user?.lastName) return 'U';
+    const first = user.firstName || '';
+    const second = user.lastName || '';
     if (second) {
       return `${first.charAt(0)}${second.charAt(0)}`.toUpperCase();
     }
     return first.charAt(0).toUpperCase();
-  }, [user?.name]);
+  }, [user?.firstName, user?.lastName]);
 
   const taglineIndex = useMemo(() => {
-    if (!user?.name) return 0;
-    return user.name.length % BRAND_TAGLINES.length;
-  }, [user?.name]);
+    if (!user?.firstName) return 0;
+    return user.firstName.length % BRAND_TAGLINES.length;
+  }, [user?.firstName]);
 
   const isAuthPage = pathname === '/signin' || pathname === '/signup';
   const isHomePage = pathname === '/';
   const displayChrome = shouldShowContent && !isAuthPage && !(isHomePage && !shouldShowContent);
 
+  // For landing page when logged out, show clean layout without sidebar structure
+  if (isHomePage && !shouldShowContent) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <main className="flex-1">{children}</main>
+      </div>
+    );
+  }
+
+  // For auth pages, show minimal layout
+  if (isAuthPage) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <main className="flex-1">{children}</main>
+      </div>
+    );
+  }
+
+  // For other pages when not authenticated, show skeleton layout
   if (!displayChrome) {
     return (
       <div className="min-h-screen grid bg-brand-background text-foreground lg:grid-cols-[280px_minmax(0,1fr)]">
@@ -203,8 +224,7 @@ export default function PremiumShell({ children }) {
 
   const handleLogout = async () => {
     try {
-      await logout();
-      router.replace('/signin');
+      await signOut({ callbackUrl: '/signin' });
     } catch (error) {
       console.error('Erreur lors de la déconnexion:', error);
     }
@@ -333,7 +353,7 @@ export default function PremiumShell({ children }) {
                     {userInitials}
                   </span>
                   <span className="hidden text-sm leading-tight md:flex md:flex-col">
-                    <span className="font-medium text-foreground">{user?.name || 'Utilisateur'}</span>
+                    <span className="font-medium text-foreground">{user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Utilisateur'}</span>
                     <span className="text-xs text-muted-foreground">{user?.role || 'Executive'}</span>
                   </span>
                 </button>
@@ -341,7 +361,7 @@ export default function PremiumShell({ children }) {
               <DropdownMenuContent className="w-60" align="end" forceMount>
                 <DropdownMenuLabel>
                   <div className="flex flex-col">
-                    <span className="text-sm font-medium">{user?.name || 'Utilisateur'}</span>
+                    <span className="text-sm font-medium">{user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Utilisateur'}</span>
                     <span className="text-xs text-muted-foreground">{user?.email}</span>
                   </div>
                 </DropdownMenuLabel>

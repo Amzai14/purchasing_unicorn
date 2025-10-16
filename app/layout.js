@@ -1,10 +1,10 @@
-import { Inter, Inter_Tight } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import "./globals.css";
 import PremiumShell from "./components/PremiumShell";
 import { AutoPrefetch } from "./components/IntelligentPrefetch";
 import { IntelligentCache } from "./components/InstantCache";
 import { TooltipProvider } from './components/ui/tooltip';
-import { AuthProvider } from './hooks/useAuth';
+import { SessionProvider } from "next-auth/react";
 import { ReadArticlesProvider } from './contexts/ReadArticlesContext';
 import { TenantProvider } from './contexts/TenantContext';
 import LayoutOptimizer from './components/LayoutOptimizer';
@@ -16,11 +16,7 @@ const inter = Inter({
   display: 'swap',
 });
 
-const interTight = Inter_Tight({
-  subsets: ['latin'],
-  variable: '--font-display',
-  display: 'swap',
-});
+// Removed Inter_Tight to avoid runtime import issues
 
 export const metadata = {
   title: "AchatNews - Veille Achats Intelligente",
@@ -31,12 +27,12 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="fr"
-      className={`${inter.variable} ${interTight.variable} h-full`}
+      className={`${inter.variable} h-full`}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-background text-foreground font-sans" suppressHydrationWarning>
         <LayoutOptimizer>
-          <AuthProvider>
+          <SessionProvider basePath="/api/auth">
             <TenantProvider>
               <ReadArticlesProvider>
                 <TooltipProvider>
@@ -50,7 +46,7 @@ export default function RootLayout({ children }) {
                 </TooltipProvider>
               </ReadArticlesProvider>
             </TenantProvider>
-          </AuthProvider>
+          </SessionProvider>
         </LayoutOptimizer>
         <Toaster position="top-right" richColors />
       </body>

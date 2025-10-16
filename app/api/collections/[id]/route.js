@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { dbConnect } from '@/lib/mongodb';
 import { Collection } from '@/models/Collection';
-import { verifyAuth, createAuthResponse } from '@/lib/auth';
+import { auth } from '../../../../auth';
 import { withTenantContext } from '@/lib/tenantContext';
 import { getUserTeamContext, checkCollectionAccess } from '@/utils/collectionPermissions';
 import AuditLog from '@/models/AuditLog';
@@ -38,12 +38,16 @@ export const GET = withTenantContext(async function(request, { params }) {
     }
     
     // Verify authentication
-    const authResult = await verifyAuth(request);
-    const authError = createAuthResponse(authResult);
-    if (authError) return authError;
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
     
     const { tenantContext } = request;
-    const userId = authResult.user.id;
+    const userId = session.user.id;
     
     await dbConnect();
     
@@ -63,7 +67,7 @@ export const GET = withTenantContext(async function(request, { params }) {
     }
     
     // Check authorization using permissions
-    const access = checkCollectionAccess(collection, userId, teamContext, authResult.user.role, authResult.user.organizationRole);
+    const access = checkCollectionAccess(collection, userId, teamContext, session.user.role, session.user.organizationRole);
     if (!access.canView) {
       return NextResponse.json(
         { success: false, error: 'Accès non autorisé' },
@@ -115,12 +119,16 @@ export const PUT = withTenantContext(async function(request, { params }) {
     }
     
     // Verify authentication
-    const authResult = await verifyAuth(request);
-    const authError = createAuthResponse(authResult);
-    if (authError) return authError;
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
     
     const { tenantContext } = request;
-    const userId = authResult.user.id;
+    const userId = session.user.id;
     
     await dbConnect();
     
@@ -140,7 +148,7 @@ export const PUT = withTenantContext(async function(request, { params }) {
     }
     
     // Check authorization - user needs edit permission
-    const access = checkCollectionAccess(collection, userId, teamContext, authResult.user.role, authResult.user.organizationRole);
+    const access = checkCollectionAccess(collection, userId, teamContext, session.user.role, session.user.organizationRole);
     if (!access.canEdit) {
       return NextResponse.json(
         { success: false, error: 'Accès non autorisé - permission d\'édition requise' },
@@ -191,7 +199,7 @@ export const PUT = withTenantContext(async function(request, { params }) {
     }
     
     // Compute access permissions for the response (reuse existing team context)
-    const updatedAccess = checkCollectionAccess(collection, userId, teamContext, authResult.user.role, authResult.user.organizationRole);
+    const updatedAccess = checkCollectionAccess(collection, userId, teamContext, session.user.role, session.user.organizationRole);
     
     return NextResponse.json({
       success: true,
@@ -245,12 +253,16 @@ export const DELETE = withTenantContext(async function(request, { params }) {
     }
     
     // Verify authentication
-    const authResult = await verifyAuth(request);
-    const authError = createAuthResponse(authResult);
-    if (authError) return authError;
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
     
     const { tenantContext } = request;
-    const userId = authResult.user.id;
+    const userId = session.user.id;
     
     await dbConnect();
     
@@ -270,7 +282,7 @@ export const DELETE = withTenantContext(async function(request, { params }) {
     }
     
     // Check authorization - user needs delete permission (owner or admin)
-    const access = checkCollectionAccess(collection, userId, teamContext, authResult.user.role, authResult.user.organizationRole);
+    const access = checkCollectionAccess(collection, userId, teamContext, session.user.role, session.user.organizationRole);
     if (!access.canDelete) {
       return NextResponse.json(
         { success: false, error: 'Accès non autorisé - seul le propriétaire ou un administrateur peut supprimer' },

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '../hooks/useAuth';
+import { useSession, signOut } from 'next-auth/react';
 import {
   CommandDialog,
   CommandInput,
@@ -29,7 +29,7 @@ import {
 export default function CommandPalette({ displayHint = false }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
-  const { logout } = useAuth();
+  const { data: session } = useSession();
 
   useEffect(() => {
     const down = (e) => {
@@ -55,7 +55,7 @@ export default function CommandPalette({ displayHint = false }) {
     if (command.startsWith('/')) {
       router.push(command);
     } else if (command === 'logout') {
-      logout().catch((error) => {
+      signOut({ callbackUrl: '/signin' }).catch((error) => {
         console.error('Erreur lors de la déconnexion:', error);
       });
     } else {

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { dbConnect } from '@/lib/mongodb';
 import { Collection } from '@/models/Collection';
-import { verifyAuth, createAuthResponse } from '@/lib/auth';
+import { auth } from '../../../auth';
 import { withTenantContext, getTenantContext } from '@/lib/tenantContext';
 import { getUserTeamContext, buildAccessibleCollectionsQuery, checkCollectionAccess } from '@/utils/collectionPermissions';
 import { logCollectionCreate } from '@/services/auditService';
@@ -18,12 +18,16 @@ import mongoose from 'mongoose';
 export const GET = withTenantContext(async function(request) {
   try {
     // Verify authentication
-    const authResult = await verifyAuth(request);
-    const authError = createAuthResponse(authResult);
-    if (authError) return authError;
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
     
     const { tenantContext } = request;
-    const userId = authResult.user.id;
+    const userId = session.user.id;
     
     await dbConnect();
     
@@ -31,7 +35,7 @@ export const GET = withTenantContext(async function(request) {
     const teamContext = await getUserTeamContext(userId);
     
     // Build query to find all accessible collections with tenant filtering
-    const baseQuery = buildAccessibleCollectionsQuery(userId, teamContext, authResult.user.role);
+    const baseQuery = buildAccessibleCollectionsQuery(userId, teamContext, session.user.role);
     const query = {
       ...baseQuery,
       tenantId: tenantContext.tenantId // Ensure tenant isolation
@@ -40,7 +44,7 @@ export const GET = withTenantContext(async function(request) {
     
     // Add permission metadata to each collection
     const collectionsWithPermissions = collections.map(col => {
-      const access = checkCollectionAccess(col, userId, teamContext, authResult.user.role);
+      const access = checkCollectionAccess(col, userId, teamContext, session.user.role);
       return {
         ...col.toObject(),
         userPermission: access.permission,
@@ -48,7 +52,9 @@ export const GET = withTenantContext(async function(request) {
         canEdit: access.canEdit,
         canDelete: access.canDelete,
         // Ensure stats are included for article count calculation
-        stats: col.stats || { totalArticles: 0 }
+        stats: col.stats || { totalArticles: 0 },
+        // Add articleCount for frontend compatibility
+        articleCount: col.stats?.totalArticles || 0
       };
     });
     
@@ -74,12 +80,16 @@ export const GET = withTenantContext(async function(request) {
 export const POST = withTenantContext(async function(request) {
   try {
     // Verify authentication
-    const authResult = await verifyAuth(request);
-    const authError = createAuthResponse(authResult);
-    if (authError) return authError;
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
     
     const { tenantContext } = request;
-    const userId = authResult.user.id;
+    const userId = session.user.id;
     
     // Check quota before creating collection
     const quotaResponse = await checkQuota(request, 'collections', 1);

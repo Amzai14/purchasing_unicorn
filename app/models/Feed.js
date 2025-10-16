@@ -24,7 +24,9 @@ const FeedSchema = new mongoose.Schema({
   intitle: String,
   dateFilter: String,
   urls: [String],
-  createdAt: { type: Date, default: Date.now },
+  isActive: { type: Boolean, default: true },
+}, { 
+  timestamps: true 
 });
 
 export default mongoose.models.Feed || mongoose.model('Feed', FeedSchema);
