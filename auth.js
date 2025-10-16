@@ -87,7 +87,8 @@ const config = {
               firstName: user.name?.split(' ')[0] || '',
               lastName: user.name?.split(' ').slice(1).join(' ') || '',
               avatar: user.image,
-              emailVerified: new Date(),
+              emailVerified: true,
+              emailVerifiedDate: new Date(),
               role: 'user',
               status: 'active',
               createdAt: new Date(),
@@ -105,7 +106,8 @@ const config = {
               existingUser.avatar = user.image;
             }
             if (!existingUser.emailVerified) {
-              existingUser.emailVerified = new Date();
+              existingUser.emailVerified = true;
+              existingUser.emailVerifiedDate = new Date();
             }
             await existingUser.save();
             

@@ -50,7 +50,7 @@ const UserSchema = new mongoose.Schema({
   },
   
   // NextAuth.js compatibility fields
-  emailVerified: {
+  emailVerifiedDate: {
     type: Date,
     default: null,
   },
