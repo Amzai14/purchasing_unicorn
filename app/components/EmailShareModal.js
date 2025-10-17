@@ -3,6 +3,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Dialog } from '@headlessui/react';
 import { X, Mail, Eye, Send, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
+import { Card } from './ui/Card';
+import { Button } from './ui/button';
 
 const EmailShareModal = ({ 
   isOpen, 
@@ -176,7 +178,7 @@ const EmailShareModal = ({
       <div className="fixed inset-0 flex items-center justify-center p-4">
         <Dialog.Panel className="w-full max-w-4xl max-h-[90vh] bg-white rounded-xl shadow-2xl overflow-hidden">
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-gray-200">
+          <div className="flex items-center justify-between p-6 border-b border-[--color-border]">
             <div className="flex items-center space-x-3">
               <div className="p-2 bg-blue-100 rounded-lg">
                 <Mail className="h-6 w-6 text-blue-600" />
@@ -200,7 +202,7 @@ const EmailShareModal = ({
 
           <div className="flex h-[calc(90vh-120px)]">
             {/* Left Panel - Configuration */}
-            <div className="w-1/2 p-6 border-r border-gray-200 overflow-y-auto">
+            <Card className="w-1/2 h-full space-y-4 border-r border-[--color-border] overflow-y-auto">
               {/* Recipients */}
               <div className="mb-6">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -288,12 +290,13 @@ const EmailShareModal = ({
 
               {/* Action Buttons */}
               <div className="flex space-x-3">
-                <button
+                <Button
                   onClick={() => {
                     handleTestSend();
                   }}
+                  variant="secondary"
+                  className="flex-1"
                   disabled={isSending || isValidating}
-                  className="flex-1 flex items-center justify-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSending ? (
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -301,13 +304,14 @@ const EmailShareModal = ({
                     <Eye className="h-4 w-4 mr-2" />
                   )}
                   {isSending ? 'Envoi...' : 'Test d\'envoi'}
-                </button>
-                <button
+                </Button>
+                <Button
                   onClick={() => {
                     handleSendNewsletter();
                   }}
+                  variant="primary"
+                  className="flex-1"
                   disabled={isSending || isValidating}
-                  className="flex-1 flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isSending ? (
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -315,7 +319,7 @@ const EmailShareModal = ({
                     <Send className="h-4 w-4 mr-2" />
                   )}
                   {isSending ? 'Envoi...' : 'Envoyer'}
-                </button>
+                </Button>
               </div>
 
               {/* Status Messages */}
@@ -360,10 +364,10 @@ const EmailShareModal = ({
                   </div>
                 </div>
               )}
-            </div>
+            </Card>
 
             {/* Right Panel - Preview */}
-            <div className="w-1/2 p-6 bg-gray-50 overflow-y-auto">
+            <Card className="w-1/2 h-full overflow-y-auto">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-medium text-gray-900">Aperçu de la newsletter</h3>
                 <button
@@ -441,7 +445,7 @@ const EmailShareModal = ({
                   </div>
                 </div>
               </div>
-            </div>
+            </Card>
           </div>
         </Dialog.Panel>
       </div>

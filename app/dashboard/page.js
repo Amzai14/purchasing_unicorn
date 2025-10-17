@@ -14,7 +14,7 @@ async function getUser() {
   
   await dbConnect();
   const userId = session.user.id || session.user.sub;
-  const user = await User.findById(userId).select('-password');
+  const user = await User.findById(userId).select('-password').lean();
   
   if (!user) {
     redirect("/");
@@ -58,7 +58,7 @@ export default async function Dashboard() {
         <div className="mb-16">
           <div className="flex items-center justify-between">
             <div className="flex-1">
-              <h1 className="text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
+              <h1 className="text-[--text-display] font-semibold text-[--color-ink]">
                 Procurement Categories
               </h1>
               <p className="mt-4 text-lg text-slate-600 max-w-3xl">
@@ -75,13 +75,13 @@ export default async function Dashboard() {
           {/* Onboarding Checklist */}
           <OnboardingChecklist />
           
-          <div className="mt-8 h-px bg-gradient-to-r from-slate-200 via-slate-300 to-slate-200" />
+          <div className="h-px bg-[--color-border] my-6" />
         </div>
 
         {/* Client Component for Interactive Features */}
         <DashboardClient 
-          user={user} 
-          tenantInfo={{ user, tenantId: user.tenantId }} 
+          user={user ? { ...user, _id: String(user._id) } : null} 
+          tenantInfo={{ user: user ? { ...user, _id: String(user._id) } : null, tenantId: user?.tenantId }} 
           initialFamilles={initialFamilles}
         />
       </div>

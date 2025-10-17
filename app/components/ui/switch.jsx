@@ -13,7 +13,7 @@ const Switch = React.forwardRef(({ className, ...props }, ref) => (
     {...props}
   >
     <SwitchPrimitives.Thumb
-      className="pointer-events-none block h-5 w-5 rounded-full bg-background shadow-sm ring-0 transition-transform duration-200 data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0"
+      className="pointer-events-none block h-5 w-5 rounded-full bg-background shadow-xs ring-0 transition-transform duration-200 data-[state=checked]:translate-x-5 data-[state=unchecked]:translate-x-0"
     />
   </SwitchPrimitives.Root>
 ));

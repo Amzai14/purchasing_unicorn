@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
 import { ActivityLogIcon, ArrowUpIcon, GlobeIcon, Crosshair1Icon } from '@radix-ui/react-icons';
 
 export default function FeedsChart({ feedsData }) {

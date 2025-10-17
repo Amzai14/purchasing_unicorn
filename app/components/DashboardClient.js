@@ -12,6 +12,7 @@ import {
   PlusIcon,
   Component1Icon
 } from '@radix-ui/react-icons';
+import EnterpriseTile from './EnterpriseTile';
 
 const iconMap = {
   'achats-generaux': HomeIcon,
@@ -177,53 +178,14 @@ export default function DashboardClient({ user, tenantInfo, initialFamilles = []
             {famillesAchat.map((famille) => {
               const IconComponent = iconMap[famille.slug] || Component1Icon;
               return (
-                <button
+                <EnterpriseTile
                   key={famille.slug}
+                  icon={<IconComponent className="h-5 w-5 text-[--color-muted]" />}
+                  title={famille.title}
+                  description={famille.description}
+                  hrefText="Explore"
                   onClick={() => handleCardClick(famille.slug)}
-                  className="group relative overflow-hidden rounded-lg border border-slate-200 bg-white p-6 text-left shadow-sm transition-all duration-200 hover:border-blue-300 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                >
-                  {/* Subtle gradient overlay on hover */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-blue-50/0 to-blue-50/0 transition-all duration-200 group-hover:from-blue-50/50 group-hover:to-transparent" />
-                  
-                  {/* Content */}
-                  <div className="relative">
-                    {/* Icon and Title */}
-                    <div className="flex items-center gap-4">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100 transition-colors group-hover:bg-blue-100">
-                        <IconComponent className="h-6 w-6 text-slate-700 transition-colors group-hover:text-blue-600" />
-                      </div>
-                      <h3 className="flex-1 text-base font-semibold text-slate-900 transition-colors group-hover:text-blue-600">
-                        {famille.title}
-                      </h3>
-                    </div>
-                    
-                    {/* Description */}
-                    <p className="mt-4 text-sm leading-relaxed text-slate-600">
-                      {famille.description}
-                    </p>
-                    
-                    {/* Hover indicator */}
-                    <div className="mt-4 flex items-center gap-2 text-sm font-medium text-slate-400 transition-all group-hover:gap-3 group-hover:text-blue-600">
-                      <span>Explore</span>
-                      <svg
-                        className="h-4 w-4 transition-transform group-hover:translate-x-1"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M9 5l7 7-7 7"
-                        />
-                      </svg>
-                    </div>
-                  </div>
-                  
-                  {/* Bottom accent line */}
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-                </button>
+                />
               );
             })}
           </div>

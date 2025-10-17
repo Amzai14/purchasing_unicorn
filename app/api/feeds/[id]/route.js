@@ -124,3 +124,51 @@ export const PUT = withTenantContext(async function(request, { params }) {
     );
   }
 });
+
+export const DELETE = withTenantContext(async function(request, { params }) {
+  const { id } = params;
+  
+  try {
+    const session = await auth();
+    if (!session) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+
+    await dbConnect();
+
+    const { tenantContext } = request;
+    const tenantCandidates = [
+      tenantContext?.organization?.tenantId,
+      tenantContext?.tenantId ? String(tenantContext.tenantId) : null,
+    ].filter(Boolean);
+
+    const orClauses = [{ id }];
+    if (typeof id === 'string' && id.length === 24 && mongoose.Types.ObjectId.isValid(id)) {
+      orClauses.push({ _id: new mongoose.Types.ObjectId(id) });
+    }
+
+    // Try to delete the feed with tenant filter
+    const deleteResult = await Feed.deleteOne({
+      $or: orClauses,
+      ...(tenantCandidates.length > 0 ? { tenantId: { $in: tenantCandidates } } : {}),
+    });
+    
+    if (deleteResult.deletedCount === 0) {
+      return NextResponse.json(
+        { success: false, error: "Feed not found" },
+        { status: 404 }
+      );
+    }
+    
+    return NextResponse.json(
+      { success: true, message: "Feed deleted successfully" },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error("Erreur DELETE /api/feeds/[id]:", error);
+    return NextResponse.json(
+      { success: false, error: error.message || "Erreur serveur" },
+      { status: 500 }
+    );
+  }
+});

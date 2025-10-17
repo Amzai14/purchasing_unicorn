@@ -30,12 +30,13 @@ export const GET = withTenantContext(async function(request) {
     }
     
     await dbConnect();
-    const feeds = await Feed.find({ tenantId: tenantContext.tenantId });
+    const feeds = await Feed.find({ tenantId: tenantContext.tenantId }).lean();
     
     // Return feeds without article counts to improve performance
     // Article counts will be fetched on-demand when viewing individual feeds
     const feedsData = feeds.map(feed => ({
-      ...feed.toObject(),
+      ...feed,
+      _id: String(feed._id),
       articleCount: 0 // Default count, will be fetched when needed
     }));
     
@@ -143,7 +144,22 @@ export const DELETE = withTenantContext(async function(request) {
     
     await dbConnect();
     const { id } = await request.json();
-    await Feed.deleteOne({ id, tenantId: tenantContext.tenantId });
+    
+    // Try to delete by both _id and id fields to handle different ID formats
+    const deleteResult = await Feed.deleteOne({ 
+      $or: [
+        { _id: id, tenantId: tenantContext.tenantId },
+        { id: id, tenantId: tenantContext.tenantId }
+      ]
+    });
+    
+    if (deleteResult.deletedCount === 0) {
+      return NextResponse.json(
+        { success: false, error: "Feed non trouvé" },
+        { status: 404 }
+      );
+    }
+    
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     console.error("Erreur DELETE /api/feeds:", error);

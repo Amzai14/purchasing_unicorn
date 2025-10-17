@@ -13,7 +13,7 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -151,13 +151,12 @@ export default function FeedsClient({ initialFeeds = [] }) {
     
     if (window.confirm(`Êtes-vous sûr de vouloir supprimer le feed "${feed.title}" ?`)) {
       try {
-        const response = await fetch(`/api/feeds`, {
+        const response = await fetch(`/api/feeds/${feed._id}`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',
           },
           credentials: 'include',
-          body: JSON.stringify({ id: feed._id }),
         });
 
         if (!response.ok) {
@@ -257,7 +256,7 @@ export default function FeedsClient({ initialFeeds = [] }) {
             </Button>
           </div>
 
-          <Button onClick={() => setOpenDialog(true)} className="gap-2">
+          <Button onClick={() => setOpenDialog(true)} variant="primary" className="gap-2">
             <PlusCircleIcon className="h-5 w-5" />
             Nouveau feed
           </Button>
@@ -325,7 +324,7 @@ export default function FeedsClient({ initialFeeds = [] }) {
               className="block group"
             >
               {view === "grid" ? (
-                <Card className={`h-full transition-all duration-200 hover:shadow-md hover:border-blue-300 ${loadingCounts.has(feed._id) ? 'animate-pulse' : ''}`}>
+                <Card className={`h-full hover:shadow-lg transition-shadow ${loadingCounts.has(feed._id) ? 'animate-pulse' : ''}`}>
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between">
                       <div className="flex-1 min-w-0">
@@ -427,7 +426,7 @@ export default function FeedsClient({ initialFeeds = [] }) {
                   </CardContent>
                 </Card>
               ) : (
-                <Card className={`transition-all duration-200 hover:shadow-md hover:border-blue-300 ${loadingCounts.has(feed._id) ? 'animate-pulse' : ''}`}>
+                <Card className={`hover:shadow-lg transition-shadow ${loadingCounts.has(feed._id) ? 'animate-pulse' : ''}`}>
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between">
                       <div className="flex-1 min-w-0">

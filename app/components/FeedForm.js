@@ -8,6 +8,8 @@ import { buildGoogleQuery } from '../../utils/googleQueryBuilder';
 import Modal from './Modal';
 import ArticleList from './ArticleList';
 import CollapsibleSection from './ui/collapsible-section';
+import { Card } from './ui/Card';
+import { Button } from './ui/button';
 import {
   PlusIcon,
   TrashIcon,
@@ -445,11 +447,12 @@ export default function FeedForm({ onClose, onSuccess, onFeedAdded }) {
       <div className="flex-1 overflow-y-auto space-y-4 pr-2">
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Section Informations de base */}
-          <CollapsibleSection
-            title="Informations essentielles"
-            icon={DocumentTextIcon}
-            defaultExpanded={true}
-          >
+          <Card className="space-y-4">
+            <CollapsibleSection
+              title="Informations essentielles"
+              icon={DocumentTextIcon}
+              defaultExpanded={true}
+            >
             <div className="grid grid-cols-1 gap-4">
               <div>
                 <label htmlFor="title" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
@@ -504,8 +507,10 @@ export default function FeedForm({ onClose, onSuccess, onFeedAdded }) {
               </div>
             </div>
           </CollapsibleSection>
+          </Card>
           
           {/* Section URLs RSS */}
+          <Card className="space-y-4">
           <CollapsibleSection
             title="URLs RSS (optionnel)"
             icon={RssIcon}
@@ -546,8 +551,10 @@ export default function FeedForm({ onClose, onSuccess, onFeedAdded }) {
               </button>
             </div>
           </CollapsibleSection>
+          </Card>
           
           {/* Section Filtres avancés Google News */}
+          <Card className="space-y-4">
           <CollapsibleSection
             title="Filtres avancés Google News"
             icon={AdjustmentsHorizontalIcon}
@@ -652,8 +659,10 @@ export default function FeedForm({ onClose, onSuccess, onFeedAdded }) {
               </div>
             </div>
           </CollapsibleSection>
+          </Card>
           
           {/* Section Options de recherche */}
+          <Card className="space-y-4">
           <CollapsibleSection
             title="Options de recherche"
             icon={GlobeAltIcon}
@@ -700,41 +709,50 @@ export default function FeedForm({ onClose, onSuccess, onFeedAdded }) {
               </div>
             </div>
           </CollapsibleSection>
+          </Card>
           
           {/* Footer avec boutons sticky */}
           <div className="flex-shrink-0 border-t border-gray-200 dark:border-gray-700 pt-4 mt-4 bg-white dark:bg-gray-800 sticky bottom-0">
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-0 justify-between px-4 sm:px-0">
-              <button
+              <Button
                 type="button"
                 onClick={handlePreview}
-                className="w-full sm:w-auto px-4 py-2.5 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 flex items-center justify-center"
+                variant="secondary"
+                className="w-full sm:w-auto"
                 disabled={isSubmitting}
               >
                 <EyeIcon className="w-4 h-4 mr-2" />
                 Prévisualiser
-              </button>
+              </Button>
               
               <div className="flex flex-col sm:flex-row gap-2">
-                <button
+                <Button
                   type="button"
                   onClick={() => typeof onClose === 'function' && onClose()}
-                  className="w-full sm:w-auto px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500 flex items-center justify-center"
+                  variant="outline"
+                  className="w-full sm:w-auto"
                 >
                   <XMarkIcon className="w-4 h-4 mr-2" />
                   Annuler
-                </button>
-                <button
+                </Button>
+                <Button
                   type="submit"
+                  variant="primary"
+                  className="w-full sm:w-auto"
                   disabled={isSubmitting}
-                  className={`w-full sm:w-auto px-4 py-2.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-center ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`}
                 >
                   {isSubmitting ? (
                     <>
                       <div className="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline-block border-2 border-white border-t-transparent rounded-full"></div>
                       Création...
                     </>
-                  ) : 'Créer le feed'}
-                </button>
+                  ) : (
+                    <>
+                      <PlusIcon className="w-4 h-4 mr-2" />
+                      Créer le feed
+                    </>
+                  )}
+                </Button>
               </div>
             </div>
           </div>

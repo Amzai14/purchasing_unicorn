@@ -40,13 +40,14 @@ export const GET = withTenantContext(async function(request) {
       ...baseQuery,
       tenantId: tenantContext.tenantId // Ensure tenant isolation
     };
-    const collections = await Collection.find(query).select({ articles: 0 }).sort({ createdAt: -1 });
+    const collections = await Collection.find(query).select({ articles: 0 }).sort({ createdAt: -1 }).lean();
     
     // Add permission metadata to each collection
     const collectionsWithPermissions = collections.map(col => {
       const access = checkCollectionAccess(col, userId, teamContext, session.user.role);
       return {
-        ...col.toObject(),
+        ...col,
+        _id: String(col._id),
         userPermission: access.permission,
         isOwner: access.isOwner,
         canEdit: access.canEdit,

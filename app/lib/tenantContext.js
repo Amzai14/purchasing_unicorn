@@ -31,7 +31,7 @@ export async function getTenantFromRequest(request) {
         }
         if (organization) {
           return { 
-            tenantId: organization._id, 
+            tenantId: organization.tenantId || organization._id, 
             organization, 
             source: 'nextauth_session',
             user: session.user
@@ -50,7 +50,7 @@ export async function getTenantFromRequest(request) {
       const organization = await Organization.findBySubdomain(subdomain);
       if (organization) {
         return {
-          tenantId: organization._id, // Use organization's _id (ObjectId) instead of tenantId (string)
+          tenantId: organization.tenantId || organization._id, // Use organization's tenantId (string) or fallback to _id
           organization,
           source: 'subdomain'
         };
@@ -73,7 +73,7 @@ export async function getTenantFromRequest(request) {
           try { organization = await Organization.findOne({ tenantId: tenantIdValue }); } catch (_) {}
         }
         if (organization) {
-          return { tenantId: organization._id, organization, source: 'jwt' };
+          return { tenantId: organization.tenantId || organization._id, organization, source: 'jwt' };
         }
       }
       // Fallback: derive from user document when token has userId
@@ -88,7 +88,7 @@ export async function getTenantFromRequest(request) {
               try { organization = await Organization.findOne({ tenantId: userDoc.tenantId }); } catch (_) {}
             }
             if (organization) {
-              return { tenantId: organization._id, organization, source: 'user_fallback' };
+              return { tenantId: organization.tenantId || organization._id, organization, source: 'user_fallback' };
             }
           }
         } catch (e) {
@@ -102,7 +102,7 @@ export async function getTenantFromRequest(request) {
     const defaultOrg = await Organization.findByTenantId(defaultTenantId);
     
     return {
-      tenantId: defaultOrg?._id || null, // Use organization's _id (ObjectId) if found
+      tenantId: defaultOrg?.tenantId || defaultOrg?._id || null, // Use organization's tenantId (string) or fallback to _id
       organization: defaultOrg,
       source: 'default'
     };

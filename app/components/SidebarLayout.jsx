@@ -14,7 +14,7 @@ export default function SidebarLayout({ sidebar, children, width = 280 }) {
         <SidebarSkeleton width={width} />
       )}
       {/* Main content */}
-      <div className="flex min-h-screen flex-col">
+      <div className="flex min-h-screen flex-col p-6 md:p-8">
         {children}
       </div>
     </div>

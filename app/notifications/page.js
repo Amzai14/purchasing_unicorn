@@ -11,7 +11,7 @@ async function getUser() {
   }
   
   await dbConnect();
-  const user = await User.findById(session.user.id).select('-password');
+  const user = await User.findById(session.user.id).select('-password').lean();
   
   if (!user) {
     redirect("/");
