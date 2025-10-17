@@ -80,8 +80,8 @@ export default async function Dashboard() {
 
         {/* Client Component for Interactive Features */}
         <DashboardClient 
-          user={user ? { ...user, _id: String(user._id) } : null} 
-          tenantInfo={{ user: user ? { ...user, _id: String(user._id) } : null, tenantId: user?.tenantId }} 
+          user={user ? { role: user.role } : null} 
+          tenantInfo={{ tenantId: user?.tenantId }} 
           initialFamilles={initialFamilles}
         />
       </div>
