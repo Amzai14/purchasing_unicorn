@@ -62,9 +62,11 @@ export default function OnboardingChecklist() {
 
   useEffect(() => {
     // Check if user has dismissed the checklist
-    const dismissed = localStorage.getItem('onboarding-checklist-dismissed');
-    if (dismissed === 'true') {
-      setIsDismissed(true);
+    if (typeof window !== 'undefined') {
+      const dismissed = localStorage.getItem('onboarding-checklist-dismissed');
+      if (dismissed === 'true') {
+        setIsDismissed(true);
+      }
     }
 
     // Check completed steps based on user activity
@@ -113,7 +115,9 @@ export default function OnboardingChecklist() {
 
   const handleDismiss = () => {
     setIsDismissed(true);
-    localStorage.setItem('onboarding-checklist-dismissed', 'true');
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('onboarding-checklist-dismissed', 'true');
+    }
   };
 
   const handleStepClick = (step) => {
