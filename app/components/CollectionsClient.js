@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { 
   getAllCollections, 
   createCollection, 
@@ -19,6 +20,7 @@ import { Button } from "./ui/button";
 const LoadingSpinner = () => <Loader2 className="h-5 w-5 animate-spin" />;
 
 export default function CollectionsClient({ initialCollections = [] }) {
+  const { data: session, status } = useSession();
   const router = useRouter();
   const [collections, setCollections] = useState(initialCollections);
   const [newCollectionName, setNewCollectionName] = useState("");
@@ -41,10 +43,13 @@ export default function CollectionsClient({ initialCollections = [] }) {
   const [sendStatus, setSendStatus] = useState(null);
 
   useEffect(() => {
+    if (status !== "authenticated") return;
+    if (!session?.user?.tenantId) return;
+    
     if (initialCollections.length === 0) {
       fetchCollections();
     }
-  }, [initialCollections]);
+  }, [status, session?.user?.tenantId, initialCollections]);
 
   const fetchCollections = async () => {
     try {
@@ -152,6 +157,11 @@ export default function CollectionsClient({ initialCollections = [] }) {
       setIsSending(false);
     }
   };
+
+  if (status === "loading") return null;
+  if (status !== "authenticated" || !session?.user?.tenantId) {
+    return <div className="text-gray-500 text-sm p-4">Sign in to view collections.</div>;
+  }
 
   return (
     <div className="container mx-auto px-4 py-8">

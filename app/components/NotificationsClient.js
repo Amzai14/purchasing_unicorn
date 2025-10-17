@@ -1,20 +1,25 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useSession } from 'next-auth/react';
 import { Check, ExternalLink, Bell } from 'lucide-react';
 import { getNotifications, markNotificationsAsRead } from '../services/notificationService';
 
 export default function NotificationsClient({ initialNotifications = [], initialUnreadCount = 0 }) {
+  const { data: session, status } = useSession();
   const [filter, setFilter] = useState('all'); // all, unread, read
   const [notifications, setNotifications] = useState(initialNotifications);
   const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
+    if (status !== "authenticated") return;
+    if (!session?.user?.tenantId) return;
+    
     if (initialNotifications.length === 0) {
       fetchNotifications();
     }
-  }, [initialNotifications]);
+  }, [status, session?.user?.tenantId, initialNotifications]);
 
   // Fetch notifications
   const fetchNotifications = async () => {
@@ -126,6 +131,11 @@ export default function NotificationsClient({ initialNotifications = [], initial
         return 'text-gray-600 bg-gray-100';
     }
   };
+
+  if (status === "loading") return null;
+  if (status !== "authenticated" || !session?.user?.tenantId) {
+    return <div className="text-gray-500 text-sm p-4">Sign in to view notifications.</div>;
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">

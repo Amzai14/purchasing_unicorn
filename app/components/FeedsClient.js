@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useEffect } from "react";
+import { useSession } from "next-auth/react";
 import {
   PlusCircleIcon,
   Squares2X2Icon,
@@ -31,6 +32,7 @@ import Modal from "@/components/Modal";
 import PremiumFeedForm from "@/components/PremiumFeedForm";
 
 export default function FeedsClient({ initialFeeds = [] }) {
+  const { data: session, status } = useSession();
   const [feeds, setFeeds] = useState(initialFeeds);
   const [view, setView] = useState("grid");
   const [openDialog, setOpenDialog] = useState(false);
@@ -44,20 +46,26 @@ export default function FeedsClient({ initialFeeds = [] }) {
   const [showCompletion, setShowCompletion] = useState(false);
 
   useEffect(() => {
+    if (status !== "authenticated") return;
+    if (!session?.user?.tenantId) return;
+    
     if (initialFeeds.length === 0) {
       fetchFeeds();
     }
-  }, [initialFeeds]);
+  }, [status, session?.user?.tenantId, initialFeeds]);
 
   // Load article counts in the background for all feeds
   useEffect(() => {
+    if (status !== "authenticated") return;
+    if (!session?.user?.tenantId) return;
+    
     if (feeds.length > 0) {
       setLoadingProgress({ loaded: 0, total: feeds.length });
       feeds.forEach(feed => {
         fetchArticleCount(feed._id);
       });
     }
-  }, [feeds]);
+  }, [feeds, status, session?.user?.tenantId]);
 
   const fetchFeeds = async () => {
     setLoading(true);
@@ -171,6 +179,11 @@ export default function FeedsClient({ initialFeeds = [] }) {
       }
     }
   };
+
+  if (status === "loading") return null;
+  if (status !== "authenticated" || !session?.user?.tenantId) {
+    return <div className="text-gray-500 text-sm p-4">Sign in to view feeds.</div>;
+  }
 
   return (
     <div className="flex flex-col h-full px-6 py-8 space-y-8">

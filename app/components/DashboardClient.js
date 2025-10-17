@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import { 
   HomeIcon,
   DesktopIcon,
@@ -24,12 +25,16 @@ const iconMap = {
 };
 
 export default function DashboardClient({ user, tenantInfo, initialFamilles = [] }) {
+  const { data: session, status } = useSession();
   const router = useRouter();
   const [famillesAchat, setFamillesAchat] = useState(initialFamilles);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    if (status !== "authenticated") return;
+    if (!session?.user?.tenantId && user?.role !== 'superadmin') return;
+    
     const fetchFamilles = async () => {
       try {
         setIsLoading(true);
@@ -53,7 +58,7 @@ export default function DashboardClient({ user, tenantInfo, initialFamilles = []
         fetchFamilles();
       }
     }
-  }, [user, tenantInfo, initialFamilles]);
+  }, [status, session?.user?.tenantId, user, tenantInfo, initialFamilles]);
 
   const handleCardClick = (familleSlug) => {
     router.push(`/familles-achat/${familleSlug}`);
