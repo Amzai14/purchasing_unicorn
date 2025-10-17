@@ -344,9 +344,9 @@ export default function FeedsClient({ initialFeeds = [] }) {
                         <CardTitle className="text-lg leading-tight group-hover:text-blue-600 transition-colors">
                           {feed.title}
                         </CardTitle>
-                        <CardDescription className="mt-1 text-sm">
+                        <p className="mt-1 text-sm text-[--color-muted]">
                           {feed.description}
-                        </CardDescription>
+                        </p>
                       </div>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -454,9 +454,9 @@ export default function FeedsClient({ initialFeeds = [] }) {
                             {feed.isActive ? "Actif" : "Inactif"}
                           </Badge>
                         </div>
-                        <CardDescription className="mt-1 text-sm">
+                        <p className="mt-1 text-sm text-[--color-muted]">
                           {feed.description}
-                        </CardDescription>
+                        </p>
                         <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
                           <div className="flex items-center gap-1">
                             <div className="h-1.5 w-1.5 bg-blue-500 rounded-full"></div>
