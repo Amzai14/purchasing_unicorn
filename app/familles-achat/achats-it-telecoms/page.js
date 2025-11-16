@@ -4,11 +4,9 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { withAuth } from '../../hooks/useAuth';
 import { 
-  GearIcon,
-  PlusIcon,
-  CheckIcon
-} from '@radix-ui/react-icons';
-import { 
+  Settings,
+  Plus,
+  Check,
   Monitor,
   Smartphone,
   Cloud,
@@ -21,6 +19,7 @@ import { getArticlesForFeed } from '../../services/feedService';
 import ArticleModal from '../../components/ArticleModal';
 import AddToCollectionButton from '../../components/AddToCollectionButton';
 import BookmarkButton from '../../components/BookmarkButton';
+import { processArticleUrls } from '@/utils/googleNewsDecoder';
 
 function AchatsITTelecomsPage() {
   const router = useRouter();
@@ -46,7 +45,7 @@ function AchatsITTelecomsPage() {
       title: 'Licences logicielles non métier',
       description: 'Logiciels bureautiques, systèmes d\'exploitation, outils génériques',
       keywords: 'ALSO France, Prianto, Arrow ECS France,Altam, Primelicense',
-      icon: GearIcon,
+      icon: Settings,
       color: 'from-green-500 to-green-600'
     },
     {
@@ -172,7 +171,9 @@ function AchatsITTelecomsPage() {
   };
 
   const handleArticleClick = (article) => {
-    setSelectedArticle(article);
+    // Process article URLs to decode Google News URLs
+    const processedArticle = processArticleUrls(article);
+    setSelectedArticle(processedArticle);
     setIsModalOpen(true);
   };
 
@@ -257,12 +258,12 @@ function AchatsITTelecomsPage() {
                         >
                           {isFollowed ? (
                             <>
-                              <CheckIcon className="h-4 w-4" />
+                              <Check className="h-4 w-4" />
                               <span>Suivi</span>
                             </>
                           ) : (
                             <>
-                              <PlusIcon className="h-4 w-4" />
+                              <Plus className="h-4 w-4" />
                               <span>Suivre</span>
                             </>
                           )}

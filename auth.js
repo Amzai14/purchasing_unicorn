@@ -1,22 +1,22 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
-import { MongoDBAdapter } from "@auth/mongodb-adapter";
-import clientPromise from "./app/lib/mongo-adapter";
 import { dbConnect } from "./app/lib/mongodb";
 import User from "./app/models/User";
 import bcrypt from "bcryptjs";
 
 const isProd = process.env.NODE_ENV === 'production';
-const resolvedSecret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || (!isProd ? 'dev-secret-change-me' : undefined);
+const resolvedSecret = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || 'dev-secret-change-me-in-production';
+const allowlistTrue = new Set(['true', '1', 'yes', 'on']);
+const enableDebug = allowlistTrue.has(String(process.env.NEXTAUTH_DEBUG || '').toLowerCase());
 
+const devAuthEmail = process.env.DEV_AUTH_EMAIL;
+const devAuthPassword = process.env.DEV_AUTH_PASSWORD;
 
 const config = {
   secret: resolvedSecret,
   trustHost: true,
   basePath: '/api/auth',
-  // Temporarily disable adapter to test basic functionality
-  // adapter: MongoDBAdapter(clientPromise),
   providers: [
     Credentials({
       name: "credentials",
@@ -26,33 +26,91 @@ const config = {
       },
       async authorize(credentials) {
         try {
+          if (!credentials?.email || !credentials?.password) {
+            return null;
+          }
+
           await dbConnect();
-          
+
+          const isDevCredentials = !isProd &&
+            devAuthEmail &&
+            devAuthPassword &&
+            credentials.email.toLowerCase() === devAuthEmail.toLowerCase() &&
+            credentials.password === devAuthPassword;
+
+          const buildSessionUser = (entity) => ({
+            id: entity._id.toString(),
+            email: entity.email,
+            name: `${entity.firstName || 'Dev'} ${entity.lastName || 'User'}`,
+            image: entity.avatar || entity.image || null,
+            tenantId: entity.tenantId,
+            role: entity.role,
+            organizationRole: entity.organizationRole,
+            firstName: entity.firstName || 'Dev',
+            lastName: entity.lastName || 'User',
+            company: entity.company ?? null
+          });
+
+          const ensureDevUser = async () => {
+            let devUser = await User.findOne({ email: devAuthEmail.toLowerCase() }).select('+password');
+
+            if (!devUser) {
+              devUser = new User({
+                email: devAuthEmail.toLowerCase(),
+                password: devAuthPassword,
+                firstName: 'Dev',
+                lastName: 'User',
+                role: 'admin',
+                organizationRole: 'owner',
+                status: 'active',
+                emailVerified: true,
+                emailVerifiedDate: new Date(),
+                company: 'Local Development'
+              });
+            } else {
+              devUser.password = devAuthPassword;
+              if (!devUser.firstName) devUser.firstName = 'Dev';
+              if (!devUser.lastName) devUser.lastName = 'User';
+              if (!devUser.role || devUser.role === 'user') devUser.role = 'admin';
+              if (!devUser.organizationRole || devUser.organizationRole === 'member') {
+                devUser.organizationRole = 'owner';
+              }
+              if (devUser.status !== 'active') devUser.status = 'active';
+              if (!devUser.emailVerified) {
+                devUser.emailVerified = true;
+                devUser.emailVerifiedDate = new Date();
+              }
+              if (!devUser.company) {
+                devUser.company = 'Local Development';
+              }
+            }
+
+            await devUser.save();
+            return devUser;
+          };
+
           const user = await User.findOne({ 
             email: credentials.email.toLowerCase() 
           }).select('+password');
           
           if (!user) {
+            if (isDevCredentials) {
+              const devUser = await ensureDevUser();
+              return buildSessionUser(devUser);
+            }
             return null;
           }
 
           const isValid = await bcrypt.compare(credentials.password, user.password);
           if (!isValid) {
+            if (isDevCredentials) {
+              const devUser = await ensureDevUser();
+              return buildSessionUser(devUser);
+            }
             return null;
           }
 
-          return {
-            id: user._id.toString(),
-            email: user.email,
-            name: `${user.firstName} ${user.lastName}`,
-            image: user.avatar,
-            tenantId: user.tenantId,
-            role: user.role,
-            organizationRole: user.organizationRole,
-            firstName: user.firstName,
-            lastName: user.lastName,
-            company: user.company
-          };
+          return buildSessionUser(user);
         } catch (error) {
           console.error('Auth error:', error);
           return null;
@@ -139,6 +197,7 @@ const config = {
         session.user.lastName = token.lastName ?? session.user.lastName;
         session.user.company = token.company ?? session.user.company;
       }
+      console.log('[auth] Session callback - session:', session);
       return session;
     },
     async jwt({ token, user, account }) {
@@ -159,7 +218,10 @@ const config = {
     signIn: '/signin',
     signUp: '/signup',
   },
-  debug: process.env.NODE_ENV === 'development',
+  debug: enableDebug,
 };
 
-export const { handlers, signIn, signOut, auth } = NextAuth(config);
+const { handlers, signIn, signOut, auth } = NextAuth(config);
+const { GET, POST } = handlers;
+
+export { handlers, signIn, signOut, auth, GET, POST };

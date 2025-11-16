@@ -1,14 +1,14 @@
 import { Inter } from 'next/font/google';
 import "./globals.css";
-import PremiumShell from "./components/PremiumShell";
-import { AutoPrefetch } from "./components/IntelligentPrefetch";
-import { IntelligentCache } from "./components/InstantCache";
 import { TooltipProvider } from './components/ui/tooltip';
 import { SessionProvider } from "next-auth/react";
 import { ReadArticlesProvider } from './contexts/ReadArticlesContext';
 import { TenantProvider } from './contexts/TenantContext';
 import LayoutOptimizer from './components/LayoutOptimizer';
 import { Toaster } from 'sonner';
+import { SidebarProvider, SidebarInset } from './components/ui/sidebar';
+import GlobalSidebarWrapper from './components/GlobalSidebarWrapper';
+import AppHeader from './components/AppHeader';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -30,19 +30,26 @@ export default function RootLayout({ children }) {
       className={`${inter.variable} h-full`}
       suppressHydrationWarning
     >
-      <body className="min-h-screen bg-background text-foreground font-sans" suppressHydrationWarning>
+      <body className="min-h-screen bg-white text-gray-900 font-sans" suppressHydrationWarning>
         <LayoutOptimizer>
           <SessionProvider basePath="/api/auth">
             <TenantProvider>
               <ReadArticlesProvider>
                 <TooltipProvider>
-                  <IntelligentCache>
-                    <AutoPrefetch>
-                      <PremiumShell>
+                  <SidebarProvider
+                    style={{
+                      "--sidebar-width": "350px",
+                      "--header-height": "calc(var(--spacing, 4px) * 12)",
+                    }}
+                  >
+                    <GlobalSidebarWrapper />
+                    <SidebarInset className="flex flex-1 flex-col">
+                      <AppHeader />
+                      <main className="flex-1 p-6">
                         {children}
-                      </PremiumShell>
-                    </AutoPrefetch>
-                  </IntelligentCache>
+                      </main>
+                    </SidebarInset>
+                  </SidebarProvider>
                 </TooltipProvider>
               </ReadArticlesProvider>
             </TenantProvider>

@@ -158,7 +158,7 @@ export default function LandingPage() {
                           key={chip.id}
                           type="button"
                           onClick={() => setActiveChip(chip)}
-                          className={`w-full rounded-2xl border px-4 py-4 text-left transition ${active ? 'border-brand-primary/80 bg-brand-primary/10 text-brand-primary' : 'border-border/40 bg-background/60 text-foreground hover:border-brand-primary/40'}`}
+                          className={`w-full rounded-2xl border px-4 py-4 text-left transition ${active ? 'border-brand-primary/80 bg-brand-primary/10 text-brand-primary' : 'border-gray-200 bg-white/60 text-foreground hover:border-brand-primary/40'}`}
                         >
                           <span className="text-sm font-semibold">{chip.label}</span>
                           <p className="mt-2 text-sm text-muted-foreground">{chip.description}</p>

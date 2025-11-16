@@ -17,9 +17,12 @@ export async function getTenantFromRequest(request) {
     try {
       const { auth } = await import('../../auth');
       const session = await auth();
+      console.log('[tenantContext.getTenantFromRequest] Session:', session);
+      
       if (session?.user?.tenantId) {
         let organization = null;
         const tenantIdValue = session.user.tenantId;
+        console.log('[tenantContext.getTenantFromRequest] TenantId from session:', tenantIdValue);
         
         // Try ObjectId lookup first when it looks like one
         if (typeof tenantIdValue === 'string' && tenantIdValue.length === 24) {
@@ -30,16 +33,28 @@ export async function getTenantFromRequest(request) {
           try { organization = await Organization.findOne({ tenantId: tenantIdValue }); } catch (_) {}
         }
         if (organization) {
+          console.log('[tenantContext.getTenantFromRequest] Found organization:', organization.name);
           return { 
             tenantId: organization.tenantId || organization._id, 
             organization, 
             source: 'nextauth_session',
             user: session.user
           };
+        } else {
+          console.log('[tenantContext.getTenantFromRequest] No organization found for tenantId:', tenantIdValue);
+          // Return tenant context even without organization for now
+          return {
+            tenantId: tenantIdValue,
+            organization: null,
+            source: 'nextauth_session_no_org',
+            user: session.user
+          };
         }
+      } else {
+        console.log('[tenantContext.getTenantFromRequest] No tenantId in session:', session?.user);
       }
     } catch (authError) {
-      console.log('[tenantContext.getTenantFromRequest] NextAuth not available, trying other methods');
+      console.log('[tenantContext.getTenantFromRequest] NextAuth not available, trying other methods:', authError);
     }
     
     // Method 2: Extract from subdomain
@@ -99,7 +114,24 @@ export async function getTenantFromRequest(request) {
 
     // Method 4: Default tenant (for development or single-tenant mode)
     const defaultTenantId = process.env.DEFAULT_TENANT_ID || 'default';
-    const defaultOrg = await Organization.findByTenantId(defaultTenantId);
+    console.log('[tenantContext.getTenantFromRequest] Trying default tenant:', defaultTenantId);
+    
+    let defaultOrg = null;
+    try {
+      defaultOrg = await Organization.findByTenantId(defaultTenantId);
+    } catch (error) {
+      console.log('[tenantContext.getTenantFromRequest] Error finding default org:', error);
+    }
+    
+    if (!defaultOrg) {
+      // Try to find any organization as fallback
+      try {
+        defaultOrg = await Organization.findOne({});
+        console.log('[tenantContext.getTenantFromRequest] Using first available org:', defaultOrg?.name);
+      } catch (error) {
+        console.log('[tenantContext.getTenantFromRequest] No organizations found:', error);
+      }
+    }
     
     return {
       tenantId: defaultOrg?.tenantId || defaultOrg?._id || null, // Use organization's tenantId (string) or fallback to _id
@@ -205,6 +237,7 @@ export function withTenantContext(handler) {
       // Debug logging
       console.log('[withTenantContext] tenantContext:', tenantContext);
       console.log('[withTenantContext] request.url:', request.url);
+      console.log('[withTenantContext] tenantContext.tenantId:', tenantContext?.tenantId);
       
       // Add tenant context to request
       request.tenantContext = tenantContext;

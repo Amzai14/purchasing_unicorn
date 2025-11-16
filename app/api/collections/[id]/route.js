@@ -169,6 +169,7 @@ export const PUT = withTenantContext(async function(request, { params }) {
     if (body.description !== undefined) collection.description = body.description;
     if (body.color) collection.color = body.color;
     if (body.icon) collection.icon = body.icon;
+    if (body.category !== undefined) collection.category = body.category;
     
     collection.updatedAt = new Date();
     

@@ -295,27 +295,65 @@ function extractPubDate(article) {
 }
 
 /**
+ * Vérifie si une description est juste une répétition du titre
+ * @param {string} description - Description à vérifier
+ * @param {string} title - Titre de l'article
+ * @returns {boolean} - True si la description est juste le titre
+ */
+function isDescriptionJustTitle(description, title) {
+  if (!description || !title) return false;
+  const descLower = description.toLowerCase().trim();
+  const titleLower = title.toLowerCase().trim();
+  
+  // Si la description est exactement le titre
+  if (descLower === titleLower) return true;
+  
+  // Si la description contient principalement le titre (plus de 70% des mots significatifs)
+  const titleWords = titleLower.split(/\s+/).filter(w => w.length > 3);
+  if (titleWords.length === 0) return false;
+  const titleWordsInDesc = titleWords.filter(word => descLower.includes(word)).length;
+  if (titleWords.length > 0 && (titleWordsInDesc / titleWords.length) > 0.7) return true;
+  
+  // Si la description est juste le titre avec la source (pattern: "Titre - Source")
+  if (descLower.includes(titleLower) && descLower.length < titleLower.length + 50) {
+    const remaining = descLower.replace(titleLower, '').trim();
+    if (remaining.length < 30 && (remaining.startsWith('-') || remaining.startsWith('—'))) return true;
+  }
+  
+  return false;
+}
+
+/**
  * Extrait la description d'un article
  * @param {Object} article - Article
  * @returns {string} - Description nettoyée
  */
 function extractDescription(article) {
+  // Extraire le titre pour la comparaison
+  const articleTitle = article.title?.['#text'] || article.title || '';
+  
   // Try XML text node
+  let desc = '';
   if (article.description?.['#text']) {
-    return cleanHtml(article.description['#text']);
+    desc = cleanHtml(article.description['#text']);
+  } else {
+    // Try standard fields
+    const rawDesc = article.description || 
+                   article.content || 
+                   article.contentSnippet || 
+                   article.summary;
+    
+    if (rawDesc && typeof rawDesc === 'string') {
+      desc = cleanHtml(rawDesc);
+    }
   }
   
-  // Try standard fields
-  const desc = article.description || 
-               article.content || 
-               article.contentSnippet || 
-               article.summary;
-  
-  if (desc && typeof desc === 'string') {
-    return cleanHtml(desc);
+  // Si la description est juste une répétition du titre, retourner une chaîne vide
+  if (desc && articleTitle && isDescriptionJustTitle(desc, articleTitle)) {
+    return '';
   }
   
-  return '';
+  return desc || '';
 }
 
 /**

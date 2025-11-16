@@ -4,17 +4,18 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { withAuth } from '../../hooks/useAuth';
 import { 
-  LightningBoltIcon,
-  CheckCircledIcon,
-  PlusIcon,
-  FileTextIcon,
-  DocumentTextIcon
-} from '@radix-ui/react-icons';
+  Zap,
+  CheckCircle,
+  Plus,
+  FileText,
+  FileText as DocumentText
+} from 'lucide-react';
 import { addFeed, getAllFeeds, getFeedById } from '../../services/feedManagerService';
 import { getArticlesForFeed } from '../../services/feedService';
 import ArticleModal from '../../components/ArticleModal';
 import AddToCollectionButton from '../../components/AddToCollectionButton';
 import BookmarkButton from '../../components/BookmarkButton';
+import { processArticleUrls } from '@/utils/googleNewsDecoder';
 
 function MarketingCommunicationPage() {
   const router = useRouter();
@@ -32,7 +33,7 @@ function MarketingCommunicationPage() {
       title: 'Marketing & communication',
       description: 'Agences de communication, marketing digital, publicité',
       keywords: 'WPP, Interpublic, Omnicom,Publicis, Havas, TBWA, BETC, Junto, ZeeMedia, 1789.fr',
-      icon: LightningBoltIcon,
+      icon: Zap,
       color: 'from-blue-500 to-blue-600'
     },
     {
@@ -40,7 +41,7 @@ function MarketingCommunicationPage() {
       title: 'Objets publicitaires (goodies)',
       description: 'Objets promotionnels, cadeaux d\'entreprise, goodies personnalisés',
       keywords: 'ObjetRama, GoodiesPub, Vegea, SmartObjet, Creagift,goodies Francais',
-      icon: FileTextIcon,
+      icon: FileText,
       color: 'from-green-500 to-green-600'
     }
   ];
@@ -100,7 +101,9 @@ function MarketingCommunicationPage() {
   };
 
   const handleArticleClick = (article) => {
-    setSelectedArticle(article);
+    // Process article URLs to decode Google News URLs
+    const processedArticle = processArticleUrls(article);
+    setSelectedArticle(processedArticle);
     setIsModalOpen(true);
   };
 
@@ -157,7 +160,7 @@ function MarketingCommunicationPage() {
                     
                     {isFollowed ? (
                       <div className="flex items-center space-x-2 text-white/80">
-                        <CheckCircledIcon className="w-5 h-5" />
+                        <CheckCircle className="w-5 h-5" />
                         <span className="text-sm font-medium">Suivi</span>
                       </div>
                     ) : (
@@ -166,7 +169,7 @@ function MarketingCommunicationPage() {
                         disabled={isLoading}
                         className="flex items-center space-x-2 bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg transition-colors disabled:opacity-50"
                       >
-                        <PlusIcon className="w-4 h-4" />
+                        <Plus className="w-4 h-4" />
                         <span className="text-sm font-medium">Suivre</span>
                       </button>
                     )}

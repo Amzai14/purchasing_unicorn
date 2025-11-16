@@ -11,10 +11,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { signIn, useSession } from 'next-auth/react';
+import { signIn, signOut, useSession } from 'next-auth/react';
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
 
@@ -27,13 +27,39 @@ export default function SignInPage() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { data: session, status } = useSession();
+  const searchParams = useSearchParams();
+  const activeError = searchParams?.get('error');
 
-  // Rediriger si déjà authentifié
+  // Nettoyer les anciens tokens si la session a expiré
   useEffect(() => {
-    if (status === 'authenticated') {
-      router.push('/dashboard');
+    if (typeof window === 'undefined') return;
+
+    if (activeError === 'sessionExpired') {
+      void signOut({ redirect: false });
+
+      [
+        'next-auth.session-token',
+        '__Secure-next-auth.session-token',
+        'next-auth.pkce.code_verifier',
+        'next-auth.callback-url'
+      ].forEach((name) => {
+        document.cookie = `${name}=; Max-Age=0; path=/`;
+      });
+
+      // Remove the error param after clearing cookies
+      router.replace('/signin', { scroll: false });
     }
-  }, [status, router]);
+  }, [activeError, router]);
+
+  // Rediriger si déjà authentifié avec une session valide
+  useEffect(() => {
+    const hasValidSession =
+      Boolean(session?.user?.id || session?.user?.email);
+
+    if (status === 'authenticated' && hasValidSession && activeError !== 'sessionExpired') {
+      router.replace('/dashboard');
+    }
+  }, [status, session, router, activeError]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;

@@ -236,6 +236,14 @@ function parseRSSItem(item, feedId, feedTitle) {
     description = item.content.toString();
   } else if (item.description) {
     description = item.description.toString();
+  } else if (item['content:encoded']) {
+    // Certains feeds RSS utilisent content:encoded
+    description = item['content:encoded'].toString();
+  }
+  
+  // Log pour debug (seulement si description est vide pour ne pas polluer les logs)
+  if (!description && (feedId || feedTitle)) {
+    console.log(`[RSS Parser] No description found for article "${plainTitle.substring(0, 50)}" in feed ${feedId || feedTitle}`);
   }
   
   // Nettoyage du contenu
@@ -243,6 +251,53 @@ function parseRSSItem(item, feedId, feedTitle) {
     description = he.decode(description)
                    .replace(/<\/?[^>]+(>|$)/g, '')
                    .trim();
+    
+    const cleanedLength = description.length;
+    const titleLength = plainTitle.length;
+    
+    // Détecter si la description est juste une répétition du titre
+    const descriptionLower = description.toLowerCase().trim();
+    const titleLower = plainTitle.toLowerCase().trim();
+    
+    // Détection améliorée des cas où description = titre
+    const isExactTitle = descriptionLower === titleLower;
+    
+    // Pattern: "Titre - Source" ou "Titre | Source"
+    const titleWithSourcePattern = descriptionLower.match(/^(.+?)\s*[-|—]\s*(.+)$/);
+    const isTitleWithSource = titleWithSourcePattern && 
+                               descriptionLower.replace(/\s*[-|—]\s*.+$/, '').trim() === titleLower;
+    
+    // Pattern: "Titre Source" (sans séparateur, juste le titre suivi du nom de domaine)
+    // Ex: "Title en-contact.com" ou "Title example.com"
+    const domainPattern = /\.(com|org|net|fr|de|es|it|uk|co|io|eu|gov|edu)$/i;
+    const endsWithDomain = domainPattern.test(descriptionLower);
+    const withoutDomain = endsWithDomain 
+      ? descriptionLower.replace(/\s+[a-z0-9.-]+\.[a-z]{2,}$/i, '').trim()
+      : descriptionLower;
+    const isTitleWithDomain = endsWithDomain && withoutDomain === titleLower;
+    
+    // Pattern: Description commence par le titre complet
+    const startsWithTitle = descriptionLower.startsWith(titleLower) && 
+                            cleanedLength <= titleLength + 50; // Seulement si pas beaucoup plus long
+    
+    // Si description contient principalement le titre (plus de 80% des mots significatifs)
+    const titleWords = titleLower.split(/\s+/).filter(w => w.length > 3);
+    let isMostlyTitle = false;
+    if (titleWords.length > 0) {
+      const titleWordsInDescription = titleWords.filter(word => descriptionLower.includes(word)).length;
+      isMostlyTitle = (titleWordsInDescription / titleWords.length) > 0.8 && cleanedLength < titleLength + 40;
+    }
+    
+    // Filtrer si c'est clairement juste le titre sans contenu utile
+    if (isExactTitle || 
+        isTitleWithSource || 
+        isTitleWithDomain || 
+        (startsWithTitle && cleanedLength < titleLength + 30) ||
+        isMostlyTitle) {
+      // Si c'est juste le titre, laisser vide pour que le frontend puisse scraper le vrai contenu
+      console.log(`[RSS Parser] Filtered out title-only description for "${plainTitle.substring(0, 50)}"`);
+      description = '';
+    }
   }
 
   // Extraction de l'image
@@ -273,30 +328,129 @@ function parseRSSItem(item, feedId, feedTitle) {
     }
   }
 
-  // Extraction de l'URL de la source
+  // Extraction de l'URL de la source RÉELLE (pas Google News)
   let sourceUrl = '';
-  if (item.source && item.source['@_url']) {
-    sourceUrl = item.source['@_url'];
-  } else if (item.source && typeof item.source === 'object' && item.source.url) {
-    sourceUrl = item.source.url;
-  } else {
-    // Fallback: utiliser le lien de l'article
+  
+  // 1. Vérifier si le lien est un Google News redirect
+  const isGoogleNews = finalLink && (finalLink.includes('news.google.com/rss/articles/') || finalLink.includes('news.google.com/articles/'));
+  
+  if (isGoogleNews) {
+    console.log('[RSS Parser] Detected Google News URL, attempting to extract real source...');
+    // Essayer de décoder l'URL Google News pour obtenir la source réelle
+    try {
+      // Extraire le token base64 depuis l'URL Google News
+      const match = finalLink.match(/\/articles\/([^?]+)/);
+      if (match && match[1]) {
+        let articleToken = match[1];
+        // Convertir URL-safe base64 en base64 standard
+        articleToken = articleToken.replace(/-/g, '+').replace(/_/g, '/');
+        const padding = articleToken.length % 4;
+        if (padding) {
+          articleToken += '='.repeat(4 - padding);
+        }
+        
+        // Décoder le token
+        const decoded = Buffer.from(articleToken, 'base64').toString('utf8');
+        
+        // Chercher les URLs dans le contenu décodé
+        const urlRegex = /(https?:\/\/[^\s"'<>\)\]]+)/g;
+        const urls = [];
+        let urlMatch;
+        while ((urlMatch = urlRegex.exec(decoded)) !== null) {
+          const url = urlMatch[1];
+          // Filtrer les URLs Google
+          if (url && 
+              !url.includes('news.google.com') &&
+              !url.includes('google.com/url') &&
+              !url.includes('googleusercontent.com')) {
+            urls.push(url);
+          }
+        }
+        
+        if (urls.length > 0) {
+          // Prendre la première URL valide qui n'est PAS une homepage
+          for (const url of urls) {
+            try {
+              const urlObj = new URL(url);
+              const isHomepage = urlObj.pathname === '/' || urlObj.pathname === '';
+              if (!isHomepage) {
+                sourceUrl = url;
+                console.log('[RSS Parser] ✓ Extracted real article URL from Google News (not homepage):', sourceUrl);
+                break;
+              }
+            } catch (e) {
+              // If URL parsing fails, use it anyway
+              sourceUrl = url;
+              break;
+            }
+          }
+          
+          // If all URLs were homepages, use the first one as fallback
+          if (!sourceUrl && urls.length > 0) {
+            sourceUrl = urls[0];
+            console.warn('[RSS Parser] ⚠️ All decoded URLs were homepages, using first as fallback:', sourceUrl);
+          }
+        }
+      }
+    } catch (error) {
+      console.warn('[RSS Parser] ✗ Failed to decode Google News URL:', error.message);
+    }
+  }
+  
+  // 2. Si pas d'URL extraite de Google News, vérifier le tag source RSS standard
+  // MAIS vérifier que ce n'est pas une homepage
+  if (!sourceUrl && item.source) {
+    let candidateUrl = '';
+    if (item.source['@_url']) {
+      candidateUrl = item.source['@_url'];
+    } else if (typeof item.source === 'object' && item.source.url) {
+      candidateUrl = item.source.url;
+    }
+    
+    if (candidateUrl) {
+      try {
+        const urlObj = new URL(candidateUrl);
+        const isHomepage = urlObj.pathname === '/' || urlObj.pathname === '';
+        if (!isHomepage) {
+          sourceUrl = candidateUrl;
+        } else {
+          console.warn('[RSS Parser] ⚠️ source.url is homepage, skipping:', candidateUrl);
+        }
+      } catch (e) {
+        sourceUrl = candidateUrl;
+      }
+    }
+  }
+  
+  // 3. Fallback: utiliser le lien de l'article (Google News si aucune autre option)
+  if (!sourceUrl) {
     sourceUrl = finalLink || '';
   }
 
+  // Normaliser l'extrait - seulement si on a une vraie description (pas juste le titre)
+  // Ne pas créer d'extrait à partir du titre - laisser vide pour que le frontend puisse scraper
+  const excerpt = description ? description.substring(0, 300) : '';
+  const fullExcerpt = description || '';
+  
+  // Pour garantir la cohérence, s'assurer que tous les champs d'excerpt sont remplis
   return {
     id: finalLink || uuid(), // clé unique fiable
     title: plainTitle || 'Sans titre',
     link: finalLink || '#',
+    url: finalLink || '#', // Alias pour compatibilité
     pubDate: pubDate.toISOString(),
     isoDate: pubDate.toISOString(),
-    contentSnippet: description ? description.substring(0, 300) + (description.length > 300 ? '...' : '') : '',
-    fullContent: description || '',
+    contentSnippet: excerpt, // Champ principal pour l'extrait
+    snippet: excerpt, // Alias pour compatibilité
+    description: fullExcerpt, // Description complète
+    summary: fullExcerpt, // Alias
+    fullContent: fullExcerpt,
     guid: item.guid || finalLink,
     source: {
       name: sourceName,
       url: sourceUrl
     },
+    sourceName: sourceName, // Alias direct pour faciliter l'accès
     sourceUrl: sourceUrl, // Ajout de la propriété sourceUrl
     category: '',
     author: item.author || '',

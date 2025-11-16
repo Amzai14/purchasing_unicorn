@@ -155,7 +155,7 @@ export default function CommandPalette({ displayHint = false }) {
       {displayHint && (
         <div className="hidden lg:flex items-center space-x-2 text-xs text-muted-foreground bg-secondary/60 px-3 py-1.5 rounded-lg">
           <span>Press</span>
-          <kbd className="bg-background border border-border rounded px-2 py-0.5 font-mono text-[11px]">?K</kbd>
+          <kbd className="bg-white border border-gray-200 rounded px-2 py-0.5 font-mono text-[11px]">?K</kbd>
           <span>for quick actions</span>
         </div>
       )}

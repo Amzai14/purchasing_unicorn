@@ -13,6 +13,7 @@ export const GET = withTenantContext(async function(request) {
   try {
     // Verify authentication
     const session = await auth();
+    console.log('[GET /api/feeds] Session:', session);
     if (!session) {
       return NextResponse.json(
         { success: false, error: "Unauthorized" },
@@ -21,8 +22,10 @@ export const GET = withTenantContext(async function(request) {
     }
     
     const { tenantContext } = request;
+    console.log('[GET /api/feeds] tenantContext:', tenantContext);
     
     if (!tenantContext || !tenantContext.tenantId) {
+      console.log('[GET /api/feeds] No tenant context or tenantId');
       return NextResponse.json(
         { success: false, error: "Tenant context not found" },
         { status: 400 }

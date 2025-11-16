@@ -11,59 +11,79 @@ export function TenantProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Fetch organization data when session changes
-    const fetchTenantInfo = async () => {
-      if (status === 'loading') {
-        return; // Still loading session
+    // Wait for session resolution before attempting tenant lookup
+    if (status === 'loading') {
+      return;
+    }
+
+    const user = session?.user;
+
+    if (!user) {
+      setTenantInfo(null);
+      setLoading(false);
+      return;
+    }
+
+    let isCurrent = true;
+
+    async function resolveTenantContext() {
+      setLoading(true);
+      let organization = null;
+      let organizationError = null;
+
+      if (user.tenantId) {
+        try {
+          const orgResponse = await fetch(`/api/organizations/by-tenant/${user.tenantId}?allowMissing=1`);
+
+          if (orgResponse.ok) {
+            const orgData = await orgResponse.json();
+            if (orgData.success) {
+              organization = orgData.data;
+            } else if (orgData.error === 'Organization not found') {
+              organizationError = 'not_found';
+            } else if (orgData.error) {
+              organizationError = 'unknown_error';
+              console.error('Failed to fetch organization:', orgData.error);
+            }
+          } else {
+            organizationError = 'unknown_error';
+            console.error('Failed to fetch organization:', await orgResponse.text());
+          }
+        } catch (orgError) {
+          organizationError = 'network_error';
+          console.error('Failed to fetch organization:', orgError);
+        }
       }
 
-      if (!session?.user) {
-        setTenantInfo(null);
-        setLoading(false);
+      if (!isCurrent) {
         return;
       }
 
-      try {
-        let organization = null;
-        
-        // If user has a tenantId, fetch organization data
-        if (session.user.tenantId) {
-          try {
-            const orgResponse = await fetch(`/api/organizations/by-tenant/${session.user.tenantId}`);
-            if (orgResponse.ok) {
-              const orgData = await orgResponse.json();
-              if (orgData.success) {
-                organization = orgData.data;
-              }
-            }
-          } catch (orgError) {
-            console.error('Failed to fetch organization:', orgError);
-          }
-        }
-        
-        console.log('[TenantContext] Setting tenant info:', {
-          tenantId: session.user.tenantId,
-          organizationRole: session.user.organizationRole,
-          user: session.user,
-          organization: organization
-        });
-        
-        setTenantInfo({
-          tenantId: session.user.tenantId,
-          organizationRole: session.user.organizationRole,
-          user: session.user,
-          organization: organization
-        });
-      } catch (error) {
-        console.error('Failed to fetch tenant info:', error);
-        setTenantInfo(null);
-      } finally {
-        setLoading(false);
-      }
-    };
+      const nextTenantInfo = {
+        tenantId: user.tenantId,
+        organizationRole: user.organizationRole,
+        user,
+        organization,
+        organizationError,
+      };
 
-    fetchTenantInfo();
-  }, [session, status]);
+      console.log('[TenantContext] Setting tenant info:', nextTenantInfo);
+      setTenantInfo(nextTenantInfo);
+      setLoading(false);
+    }
+
+    resolveTenantContext();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [
+    status,
+    session?.user?.tenantId,
+    session?.user?.organizationRole,
+    session?.user?.id,
+    session?.user?._id,
+  ]);
 
   return (
     <TenantContext.Provider value={{ tenantInfo, loading, setTenantInfo }}>

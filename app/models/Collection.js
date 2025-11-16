@@ -99,6 +99,20 @@ const CollectionSchema = new mongoose.Schema({
     ref: 'Team',
   },
 
+  // Category reference
+  category: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'CollectionCategory',
+    default: null,
+  },
+
+  // Parent collection for subfolders
+  parentCollection: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Collection',
+    default: null,
+  },
+
   // Articles de la collection
   articles: [{
     articleId: {
@@ -837,6 +851,7 @@ CollectionSchema.pre('save', function(next) {
 CollectionSchema.index({ owner: 1 });
 CollectionSchema.index({ team: 1 });
 CollectionSchema.index({ status: 1 });
+CollectionSchema.index({ parentCollection: 1 });
 CollectionSchema.index({ 'sharing.sharedWith.user': 1 });
 CollectionSchema.index({ 'sharing.sharedWith.team': 1 });
 CollectionSchema.index({ 'collaboration.comments.author': 1 });

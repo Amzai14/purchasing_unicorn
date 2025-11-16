@@ -4,11 +4,9 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { withAuth } from '../../hooks/useAuth';
 import { 
-  PersonIcon,
-  PlusIcon,
-  CheckIcon
-} from '@radix-ui/react-icons';
-import { 
+  User,
+  Plus,
+  Check,
   GraduationCap,
   Briefcase,
   FileText
@@ -18,6 +16,7 @@ import { getArticlesForFeed } from '../../services/feedService';
 import ArticleModal from '../../components/ArticleModal';
 import AddToCollectionButton from '../../components/AddToCollectionButton';
 import BookmarkButton from '../../components/BookmarkButton';
+import { processArticleUrls } from '@/utils/googleNewsDecoder';
 
 function RessourcesHumainesFormationPage() {
   const router = useRouter();
@@ -35,7 +34,7 @@ function RessourcesHumainesFormationPage() {
       title: 'Intérim et recrutement (prestation de cabinet de recrutement et intérim)',
       description: 'Services de recrutement, intérim, cabinet de conseil RH',
       keywords: 'Manpower,Synergie, Crit, Adéquat, Proman, Derichebourg, Michael Page',
-      icon: PersonIcon,
+      icon: User,
       color: 'from-blue-500 to-blue-600'
     },
     {
@@ -169,7 +168,9 @@ function RessourcesHumainesFormationPage() {
   };
 
   const handleArticleClick = (article) => {
-    setSelectedArticle(article);
+    // Process article URLs to decode Google News URLs
+    const processedArticle = processArticleUrls(article);
+    setSelectedArticle(processedArticle);
     setIsModalOpen(true);
   };
 
@@ -254,12 +255,12 @@ function RessourcesHumainesFormationPage() {
                     >
                       {isFollowed ? (
                         <>
-                          <CheckIcon className="h-4 w-4 inline mr-1" />
+                          <Check className="h-4 w-4 inline mr-1" />
                           Suivi
                         </>
                       ) : (
                         <>
-                          <PlusIcon className="h-4 w-4 inline mr-1" />
+                          <Plus className="h-4 w-4 inline mr-1" />
                           Suivre
                         </>
                       )}

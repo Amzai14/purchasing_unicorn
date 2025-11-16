@@ -3,12 +3,13 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTenant } from '@/contexts/TenantContext';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { Checkbox } from '@/components/ui/checkbox';
 import { 
   CheckCircle, 
-  Circle, 
   ArrowRight, 
   X,
   Plus,
@@ -17,8 +18,9 @@ import {
   Search,
   Sparkles
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-export default function OnboardingChecklist() {
+export default function OnboardingChecklist({ className = '' }) {
   const router = useRouter();
   const { tenantInfo } = useTenant();
   const [isDismissed, setIsDismissed] = useState(false);
@@ -141,8 +143,8 @@ export default function OnboardingChecklist() {
   }
 
   return (
-    <Card className="mb-6 border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950">
-      <CardHeader className="pb-3">
+    <Card className={cn('flex h-full w-full flex-col border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950', className)}>
+      <CardHeader className="flex-none pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
@@ -167,7 +169,7 @@ export default function OnboardingChecklist() {
           </Button>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-1 flex-col overflow-hidden">
         {/* Progress Bar */}
         <div className="mb-4">
           <div className="flex items-center justify-between mb-2">
@@ -178,86 +180,90 @@ export default function OnboardingChecklist() {
               {completedSteps.length} of {onboardingSteps.length} completed
             </span>
           </div>
-          <div className="w-full bg-blue-200 dark:bg-blue-800 rounded-full h-2">
-            <div 
-              className="bg-blue-600 dark:bg-blue-400 h-2 rounded-full transition-all duration-300"
-              style={{ width: `${getCompletionPercentage()}%` }}
-            />
-          </div>
+          <Progress 
+            value={getCompletionPercentage()} 
+            className="w-full"
+          />
         </div>
 
         {/* Steps */}
-        <div className="space-y-3">
+        <div className="flex-1 space-y-3 overflow-y-auto pr-1">
           {onboardingSteps.map((step) => {
             const isCompleted = completedSteps.includes(step.id);
             const Icon = step.icon;
             
             return (
-              <div
+              <Card
                 key={step.id}
-                className={`flex items-center gap-3 p-3 rounded-lg border transition-all cursor-pointer ${
+                className={`transition-all cursor-pointer ${
                   isCompleted 
                     ? 'bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800' 
                     : 'bg-white border-blue-200 hover:border-blue-300 dark:bg-gray-800 dark:border-blue-700 dark:hover:border-blue-600'
                 }`}
                 onClick={() => !isCompleted && handleStepClick(step)}
               >
-                <div className="flex-shrink-0">
-                  {isCompleted ? (
-                    <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
-                  ) : (
-                    <Circle className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                  )}
-                </div>
-                
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <Icon className="h-4 w-4 text-gray-600 dark:text-gray-400" />
-                    <h4 className={`text-sm font-medium ${
-                      isCompleted 
-                        ? 'text-green-900 dark:text-green-100' 
-                        : 'text-gray-900 dark:text-white'
-                    }`}>
-                      {step.title}
-                    </h4>
-                    {isCompleted && (
-                      <Badge variant="secondary" className="text-xs">
-                        Completed
-                      </Badge>
+                <CardContent className="p-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex-shrink-0">
+                      <Checkbox 
+                        checked={isCompleted}
+                        readOnly
+                        className="data-[state=checked]:bg-green-600"
+                      />
+                    </div>
+                    
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Icon className="h-4 w-4 text-gray-600 dark:text-gray-400" />
+                        <h4 className={`text-sm font-medium ${
+                          isCompleted 
+                            ? 'text-green-900 dark:text-green-100' 
+                            : 'text-gray-900 dark:text-white'
+                        }`}>
+                          {step.title}
+                        </h4>
+                        {isCompleted && (
+                          <Badge variant="secondary" className="text-xs">
+                            Completed
+                          </Badge>
+                        )}
+                      </div>
+                      <p className={`text-xs ${
+                        isCompleted 
+                          ? 'text-green-700 dark:text-green-300' 
+                          : 'text-gray-600 dark:text-gray-400'
+                      }`}>
+                        {step.description}
+                      </p>
+                    </div>
+                    
+                    {!isCompleted && (
+                      <div className="flex-shrink-0">
+                        <Button size="sm" variant="outline" className="text-xs">
+                          {step.action}
+                          <ArrowRight className="h-3 w-3 ml-1" />
+                        </Button>
+                      </div>
                     )}
                   </div>
-                  <p className={`text-xs ${
-                    isCompleted 
-                      ? 'text-green-700 dark:text-green-300' 
-                      : 'text-gray-600 dark:text-gray-400'
-                  }`}>
-                    {step.description}
-                  </p>
-                </div>
-                
-                {!isCompleted && (
-                  <div className="flex-shrink-0">
-                    <Button size="sm" variant="outline" className="text-xs">
-                      {step.action}
-                      <ArrowRight className="h-3 w-3 ml-1" />
-                    </Button>
-                  </div>
-                )}
-              </div>
+                </CardContent>
+              </Card>
             );
           })}
         </div>
 
         {/* Completion Message */}
         {isAllCompleted && (
-          <div className="mt-4 p-3 bg-green-100 dark:bg-green-900 rounded-lg">
-            <div className="flex items-center gap-2">
-              <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
-              <p className="text-sm font-medium text-green-900 dark:text-green-100">
-                Congratulations! You've completed the onboarding checklist.
-              </p>
-            </div>
-          </div>
+          <Card className="mt-4 border-green-200 bg-green-100 dark:border-green-800 dark:bg-green-900">
+            <CardContent className="p-3">
+              <div className="flex items-center gap-2">
+                <CheckCircle className="h-5 w-5 text-green-600 dark:text-green-400" />
+                <p className="text-sm font-medium text-green-900 dark:text-green-100">
+                  Congratulations! You've completed the onboarding checklist.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
         )}
       </CardContent>
     </Card>

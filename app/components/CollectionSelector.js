@@ -2,7 +2,7 @@
 
 
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
 import { 
 
@@ -37,6 +37,8 @@ const LoadingSpinner = () => <Loader2 className="h-5 w-5 animate-spin" />;
 
 
 export default function CollectionSelector({ article, onClose, onAdded }) {
+  // Memoize the article object to prevent unnecessary re-renders
+  const memoizedArticle = useMemo(() => article, [article?.id, article?.title, article?.link]);
 
   const [collections, setCollections] = useState([]);
 
@@ -53,6 +55,7 @@ export default function CollectionSelector({ article, onClose, onAdded }) {
   // New state variables
 
   const [isLoadingCollections, setIsLoadingCollections] = useState(true);
+  const [isLoadingInProgress, setIsLoadingInProgress] = useState(false);
 
   const [isCreatingCollection, setIsCreatingCollection] = useState(false);
 
@@ -206,11 +209,27 @@ export default function CollectionSelector({ article, onClose, onAdded }) {
   // Charger les collections et verifier celles auxquelles l'article appartient
 
   useEffect(() => {
+    // Only load collections if authentication is not loading
+    if (authLoading) {
+      return;
+    }
+
+    // Prevent multiple simultaneous calls
+    if (isLoadingInProgress) {
+      console.log('[CollectionSelector] Already loading, skipping useEffect...');
+      return;
+    }
 
     const loadCollections = async () => {
+      // Prevent multiple simultaneous calls
+      if (isLoadingInProgress) {
+        console.log('[CollectionSelector] Already loading, skipping...');
+        return;
+      }
 
+      console.log('[CollectionSelector] Starting loadCollections...');
+      setIsLoadingInProgress(true);
       setIsLoadingCollections(true);
-
       setError(null);
 
       try {
@@ -378,6 +397,7 @@ export default function CollectionSelector({ article, onClose, onAdded }) {
       } finally {
 
         setIsLoadingCollections(false);
+        setIsLoadingInProgress(false);
 
       }
 
@@ -395,7 +415,7 @@ export default function CollectionSelector({ article, onClose, onAdded }) {
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
 
-  }, [article, isAuthenticated, authLoading]); // showWarning and showError are stable functions from useNotification hook
+  }, []); // Only run once on mount
 
 
 
@@ -684,7 +704,7 @@ export default function CollectionSelector({ article, onClose, onAdded }) {
 
         <div className="flex justify-between items-center">
 
-          <h3 className="text-lg font-semibold">Ajouter aux collections</h3>
+          <h3 className="text-lg font-semibold">Ajouter aux dossiers</h3>
 
           <button 
 
@@ -780,9 +800,9 @@ export default function CollectionSelector({ article, onClose, onAdded }) {
 
           <div className="text-center py-4">
 
-            <p className="text-gray-500 mb-2">Aucune collection cree</p>
+            <p className="text-gray-500 mb-2">Aucun dossier cree</p>
 
-            <p className="text-sm text-gray-400">Creez votre premiere collection pour organiser vos articles</p>
+            <p className="text-sm text-gray-400">Creez votre premier dossier pour organiser vos articles</p>
 
           </div>
 

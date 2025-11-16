@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { usePathname } from 'next/navigation';
+import navigationThrottle from '../utils/navigationThrottle';
 
 /**
  * Système de navigation instantanée - Expérience Steve Jobs
@@ -17,14 +18,18 @@ export function useInstantNavigation() {
   const pathname = usePathname();
 
   const navigate = (href) => {
-    // Navigation instantanée sans délai
-    router.push(href);
+    // Navigation avec throttling pour éviter les appels rapides
+    navigationThrottle.navigate(() => {
+      router.push(href);
+    }, 10);
   };
 
   const navigateWithPrefetch = (href) => {
-    // Préchargement + navigation instantanée
-    router.prefetch(href);
-    router.push(href);
+    // Préchargement + navigation avec throttling
+    navigationThrottle.navigate(() => {
+      router.prefetch(href);
+      router.push(href);
+    }, 10);
   };
 
   return {

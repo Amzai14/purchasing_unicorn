@@ -1,0 +1,16 @@
+{
+  "dashboard.title": "Procurement Categories",
+  "dashboard.subtitle": "Explore procurement categories to access domain-specific intelligence",
+  "feeds.new": "New feed",
+  "collections.share": "Share collection",
+  "modal.send": "Send",
+  "modal.send_test": "Send test",
+  "modal.recipients": "Recipients",
+  "modal.intro": "Intro message",
+  "status.active": "ACTIVE",
+  "status.inactive": "INACTIVE",
+  "common.explore": "Explore",
+  "common.loading": "Loading...",
+  "common.error": "Error",
+  "common.success": "Success"
+}

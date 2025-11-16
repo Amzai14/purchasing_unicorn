@@ -506,6 +506,64 @@ export class EmailService {
       };
     }
   }
+
+  // Envoyer un email avec plusieurs collections
+  async sendMultipleCollectionsEmail(data) {
+    try {
+      const {
+        collectionIds,
+        recipients,
+        subject,
+        introMessage,
+        senderEmail,
+        isTest = false
+      } = data;
+
+      logInfo('Sending multi-collection email', { 
+        collectionIds, 
+        recipientsCount: recipients.length,
+        isTest 
+      });
+
+      const response = await fetch(`${this.baseUrl}/api/email/send-multiple`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          collectionIds,
+          recipients,
+          subject,
+          introMessage,
+          senderEmail,
+          isTest
+        })
+      });
+
+      const result = await response.json();
+      
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || 'Erreur lors de l\'envoi de l\'email');
+      }
+
+      logInfo('Multi-collection email sent successfully', { 
+        trackingId: result.trackingId,
+        recipientsCount: result.recipientsCount,
+        collectionsCount: result.collectionsCount
+      });
+
+      return {
+        success: true,
+        trackingId: result.trackingId,
+        recipientsCount: result.recipientsCount,
+        collectionsCount: result.collectionsCount,
+        service: result.service
+      };
+    } catch (error) {
+      logError('Error sending multi-collection email', error);
+      throw new Error(error.message || 'Erreur lors de l\'envoi de l\'email multi-collections');
+    }
+  }
 }
 
 // Instance singleton

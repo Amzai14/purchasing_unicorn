@@ -125,18 +125,23 @@ export default function Sidebar({ onFeedSelect, selectedFeedId, onCollectionSele
     }
   };
   
-  // Gérer la navigation entre les pages
+  // Gérer la navigation entre les pages avec throttling
   const handleFeedSelect = (feedId, actualFeedId) => {
-    // Naviguer vers la page dédiée du feed
+    // Prevent rapid navigation calls
     if (feedId && feedId !== 'newsfeed') {
-      router.push(`/feeds/${feedId}`);
+      // Add small delay to prevent throttling
+      setTimeout(() => {
+        router.push(`/feeds/${feedId}`);
+      }, 50);
     } else {
       // Pour le newsfeed ou autres cas spéciaux, aller au dashboard
       if (pathname !== '/dashboard') {
-        router.push('/dashboard');
         setTimeout(() => {
-          if (onFeedSelect) onFeedSelect(feedId, actualFeedId);
-        }, 100);
+          router.push('/dashboard');
+          setTimeout(() => {
+            if (onFeedSelect) onFeedSelect(feedId, actualFeedId);
+          }, 100);
+        }, 50);
       } else {
         if (onFeedSelect) onFeedSelect(feedId, actualFeedId);
       }
@@ -205,16 +210,16 @@ export default function Sidebar({ onFeedSelect, selectedFeedId, onCollectionSele
           )}
         </Link>
         
-        <Link href="/collections" className={`group flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
-          pathname === '/collections' 
+        <Link href="/folders" className={`group flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
+          pathname === '/folders' 
             ? 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 border-r-2 border-blue-600' 
             : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'
         }`}>
           <ArchiveIcon className={`mr-3 h-5 w-5 transition-colors ${
-            pathname === '/collections' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400 group-hover:text-gray-500'
+            pathname === '/folders' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400 group-hover:text-gray-500'
           }`} />
-          Collections
-          {pathname === '/collections' && (
+          Dossiers
+          {pathname === '/folders' && (
             <div className="ml-auto w-2 h-2 bg-blue-600 rounded-full"></div>
           )}
         </Link>
@@ -324,7 +329,7 @@ export default function Sidebar({ onFeedSelect, selectedFeedId, onCollectionSele
       {/* Collections */}
       <div className="mb-4">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Collections</h4>
+          <h4 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Dossiers</h4>
         </div>
         <CollectionsList onSelectCollection={handleCollectionSelect} />
       </div>

@@ -248,12 +248,28 @@ export async function getArticlesForFeed(feed) {
 
     console.log(`[getArticlesForFeed] Articles après déduplication: ${deduped.length}`);
     
-    // Ajouter le feedId à tous les articles pour le filtrage dans ArticleList
-    const articlesWithFeedId = deduped.map(article => ({
-      ...article,
-      feedId: article.feedId || feed.id,
-      feed: article.feed || { id: feed.id, title: feed.title }
-    }));
+    // Normaliser les champs d'excerpt et ajouter le feedId à tous les articles
+    const articlesWithFeedId = deduped.map(article => {
+      // Normaliser les champs d'excerpt: s'assurer que contentSnippet existe
+      // en utilisant snippet, description, summary, ou content comme fallback
+      const excerpt = article.contentSnippet || 
+                      article.snippet || 
+                      article.description || 
+                      article.summary || 
+                      (typeof article.content === 'string' ? article.content.substring(0, 300) : '') ||
+                      '';
+      
+      return {
+        ...article,
+        feedId: article.feedId || feed.id,
+        feed: article.feed || { id: feed.id, title: feed.title },
+        // Normaliser contentSnippet pour garantir qu'il existe
+        contentSnippet: excerpt,
+        // Garder aussi les autres champs pour compatibilité
+        snippet: article.snippet || excerpt,
+        description: article.description || excerpt,
+      };
+    });
     
     console.log(`[getArticlesForFeed] Articles finaux retournés: ${articlesWithFeedId.length}`);
     console.log('[getArticlesForFeed] ===== FIN getArticlesForFeed =====');
@@ -280,9 +296,26 @@ export function resolveArticleSourceName(article, feed = null) {
   // Priorité 2: source object
   if (article.source) {
     if (typeof article.source === 'string') {
-      return article.source.trim();
-    } else if (typeof article.source === 'object' && article.source.name) {
-      return article.source.name.trim();
+      const trimmedSource = article.source.trim();
+      if (trimmedSource) {
+        return trimmedSource;
+      }
+    } else if (typeof article.source === 'object') {
+      const sourceCandidates = [
+        article.source.name,
+        article.source.title,
+        article.source.label,
+        article.source.text,
+        article.source.value,
+        article.source['#text'],
+        article.source.$text
+      ];
+      
+      for (const candidate of sourceCandidates) {
+        if (typeof candidate === 'string' && candidate.trim()) {
+          return candidate.trim();
+        }
+      }
     }
   }
   

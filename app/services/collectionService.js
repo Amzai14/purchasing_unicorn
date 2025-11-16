@@ -519,7 +519,9 @@ export async function createCollection(collectionData) {
 
       color: collectionData.color || '#' + Math.floor(Math.random() * 16777215).toString(16),
 
-        icon: collectionData.icon || 'folder'
+        icon: collectionData.icon || 'folder',
+
+        category: collectionData.category || null
 
       })
 
@@ -1623,3 +1625,39 @@ export function clearCollectionCollaborationCache(collectionId) {
   }
   invalidateCollaborationCache(collectionId);
 }
+
+/**
+ * Update collection category
+ * @param {string} collectionId - Collection ID
+ * @param {string} categoryId - Category ID (null to remove from category)
+ * @returns {Promise<Object>} Updated collection
+ */
+export async function updateCollectionCategory(collectionId, categoryId) {
+  try {
+    const response = await fetchWithRetry(`/api/collections/${collectionId}`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        category: categoryId
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data.error || 'Erreur lors de la mise à jour de la catégorie');
+    }
+
+    // Update cache
+    const cached = readCollectionCache(collectionId);
+    if (cached) {
+      cached.category = data.collection.category;
+      writeCollectionCache(collectionId, cached);
+    }
+
+    return data.collection;
+  } catch (error) {
+    throw new Error(error.message || 'Erreur lors de la mise à jour de la catégorie');
+  }
+}
+
+// Export cache management function
+export { invalidateCache };

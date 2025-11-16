@@ -4,6 +4,14 @@ import User from '@/models/User';
 import Team from '@/models/Team';
 import AuditLog from '@/models/AuditLog';
 
+export class OrganizationNotFoundError extends Error {
+  constructor(tenantId) {
+    super('Organization not found');
+    this.name = 'OrganizationNotFoundError';
+    this.tenantId = tenantId ?? null;
+  }
+}
+
 /**
  * Create a new organization
  */
@@ -61,19 +69,35 @@ export async function createOrganization(organizationData, ownerId) {
 /**
  * Get organization by tenant ID
  */
-export async function getOrganization(tenantId) {
+export async function getOrganization(tenantId, options = {}) {
+  const { strict = false } = options;
+
   try {
     await dbConnect();
+
+    if (!tenantId) {
+      if (strict) {
+        throw new OrganizationNotFoundError(tenantId);
+      }
+      return null;
+    }
+
     const organization = await Organization.findByTenantId(tenantId)
       .populate('owner', 'firstName lastName email')
       .populate('admins', 'firstName lastName email');
     
     if (!organization) {
-      throw new Error('Organization not found');
+      if (strict) {
+        throw new OrganizationNotFoundError(tenantId);
+      }
+      return null;
     }
 
     return organization;
   } catch (error) {
+    if (error instanceof OrganizationNotFoundError) {
+      throw error;
+    }
     console.error('[organizationService.getOrganization] Error:', error);
     throw new Error(`Failed to get organization: ${error.message}`);
   }

@@ -14,6 +14,10 @@ import {
 import { addFeed, updateFeed } from "../services/feedManagerService";
 import { getArticlesForFeed, formatRelativeTime } from "../services/feedService";
 import { toast } from 'sonner';
+import { Input } from './ui/input';
+import { Textarea } from './ui/textarea';
+import { Label } from './ui/label';
+import { Button } from './ui/button';
 
 /* ---------- Preview Modal ---------- */
 function PreviewModal({ open, onClose, articles, loading, filters }) {
@@ -257,21 +261,27 @@ export default function PremiumFeedForm({
                 Informations essentielles
               </h2>
               <div className="space-y-3">
-                <input
-                  name="title"
-                  value={formData.title}
-                  onChange={handleChange}
-                  placeholder="Titre du feed"
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cerulean focus:border-transparent"
-                />
-                <textarea
-                  name="description"
-                  value={formData.description}
-                  onChange={handleChange}
-                  rows={2}
-                  placeholder="Description..."
-                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cerulean focus:border-transparent resize-none"
-                />
+                <div className="space-y-2">
+                  <Label htmlFor="title">Titre du feed</Label>
+                  <Input
+                    id="title"
+                    name="title"
+                    value={formData.title}
+                    onChange={handleChange}
+                    placeholder="Titre du feed"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="description">Description</Label>
+                  <Textarea
+                    id="description"
+                    name="description"
+                    value={formData.description}
+                    onChange={handleChange}
+                    rows={2}
+                    placeholder="Description..."
+                  />
+                </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <select

@@ -19,6 +19,7 @@ export async function GET(request, { params }) {
 
     const { tenantId } = params;
     const userId = session.user.id;
+    const allowMissing = request.nextUrl?.searchParams?.get('allowMissing') === '1';
 
     // Check if user has access to this organization
     if (session.user.tenantId !== tenantId && session.user.role !== 'superadmin') {
@@ -29,6 +30,17 @@ export async function GET(request, { params }) {
     }
 
     const organization = await getOrganization(tenantId);
+
+    if (!organization) {
+      const payload = { success: false, error: 'Organization not found' };
+      if (allowMissing) {
+        return NextResponse.json(payload, { status: 200 });
+      }
+      return NextResponse.json(
+        payload,
+        { status: 404 }
+      );
+    }
 
     return NextResponse.json({
       success: true,

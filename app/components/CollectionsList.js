@@ -13,12 +13,13 @@ export default function CollectionsList({ onSelectCollection }) {
   
   useEffect(() => {
     // Charger les collections au montage du composant
-    const loadCollections = () => {
+    const loadCollections = async () => {
       try {
-        const allCollections = getAllCollections();
+        const allCollections = await getAllCollections();
         setCollections(allCollections);
       } catch (error) {
         console.error('Erreur lors du chargement des collections:', error);
+        setCollections([]); // Set empty array on error
       } finally {
         setIsLoading(false);
       }

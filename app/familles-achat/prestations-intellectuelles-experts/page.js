@@ -4,18 +4,18 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { withAuth } from '../../hooks/useAuth';
 import { 
-  LightningBoltIcon,
-  CheckCircledIcon,
-  PlusIcon,
-  FileTextIcon,
-  GearIcon
-} from '@radix-ui/react-icons';
-import { FileText } from 'lucide-react';
+  Zap,
+  CheckCircle,
+  Plus,
+  FileText,
+  Settings
+} from 'lucide-react';
 import { addFeed, getAllFeeds, getFeedById } from '../../services/feedManagerService';
 import { getArticlesForFeed } from '../../services/feedService';
 import ArticleModal from '../../components/ArticleModal';
 import AddToCollectionButton from '../../components/AddToCollectionButton';
 import BookmarkButton from '../../components/BookmarkButton';
+import { processArticleUrls } from '@/utils/googleNewsDecoder';
 
 function PrestationsIntellectuellesExpertsPage() {
   const router = useRouter();
@@ -33,7 +33,7 @@ function PrestationsIntellectuellesExpertsPage() {
       title: 'Conseil en stratégie, transformation, organisation',
       description: 'Cabinets de conseil en stratégie et transformation',
       keywords: 'McKinsey, BCG, Bain & Company, Roland Berger, Olivier Wyman, KPMG, EY',
-      icon: LightningBoltIcon,
+      icon: Zap,
       color: 'from-purple-500 to-purple-600'
     },
     {
@@ -49,7 +49,7 @@ function PrestationsIntellectuellesExpertsPage() {
       title: 'Freelances & experts externes',
       description: 'Consultants indépendants et experts externes',
       keywords: 'Malt, Little Big Connection',
-      icon: GearIcon,
+      icon: Settings,
       color: 'from-green-500 to-green-600'
     },
     {
@@ -65,7 +65,7 @@ function PrestationsIntellectuellesExpertsPage() {
       title: 'Accompagnement RH',
       description: 'Conseil en ressources humaines et accompagnement',
       keywords: 'Lynette Noblat, Deloitte Conseil, Deloitte Human Capital Transformation, KPMK, ManpowerGroup Talent Solutions',
-      icon: GearIcon,
+      icon: Settings,
       color: 'from-orange-500 to-orange-600'
     }
   ];
@@ -167,7 +167,9 @@ function PrestationsIntellectuellesExpertsPage() {
   };
 
   const handleArticleClick = (article) => {
-    setSelectedArticle(article);
+    // Process article URLs to decode Google News URLs
+    const processedArticle = processArticleUrls(article);
+    setSelectedArticle(processedArticle);
     setIsModalOpen(true);
   };
 

@@ -17,6 +17,9 @@ import Link from 'next/link';
 import { signIn } from 'next-auth/react';
 import LandingHeader from '../components/LandingHeader';
 import LandingFooter from '../components/LandingFooter';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -112,64 +115,85 @@ export default function SignUpPage() {
           <p className="text-sm text-red-600 text-center dark:text-red-400">{error}</p>
         )}
 
-        <input
-          name="firstName"
-          placeholder="Prénom"
-          value={form.firstName}
-          onChange={handleChange}
-          required
-          className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <input
-          name="lastName"
-          placeholder="Nom"
-          value={form.lastName}
-          onChange={handleChange}
-          required
-          className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <input
-          type="email"
-          name="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={handleChange}
-          required
-          className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <input
-          name="company"
-          placeholder="Entreprise"
-          value={form.company}
-          onChange={handleChange}
-          required
-          className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <input
-          name="organizationName"
-          placeholder="Nom de l'organisation (optionnel)"
-          value={form.organizationName}
-          onChange={handleChange}
-          className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <input
-          type="password"
-          name="password"
-          placeholder="Mot de passe"
-          value={form.password}
-          onChange={handleChange}
-          required
-          className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
-        <input
-          type="password"
-          name="confirmPassword"
-          placeholder="Confirmer le mot de passe"
-          value={form.confirmPassword}
-          onChange={handleChange}
-          required
-          className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
+        <div className="space-y-2">
+          <Label htmlFor="firstName">Prénom</Label>
+          <Input
+            id="firstName"
+            name="firstName"
+            placeholder="Prénom"
+            value={form.firstName}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="lastName">Nom</Label>
+          <Input
+            id="lastName"
+            name="lastName"
+            placeholder="Nom"
+            value={form.lastName}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <Input
+            id="email"
+            type="email"
+            name="email"
+            placeholder="Email"
+            value={form.email}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="company">Entreprise</Label>
+          <Input
+            id="company"
+            name="company"
+            placeholder="Entreprise"
+            value={form.company}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="organizationName">Nom de l'organisation (optionnel)</Label>
+          <Input
+            id="organizationName"
+            name="organizationName"
+            placeholder="Nom de l'organisation (optionnel)"
+            value={form.organizationName}
+            onChange={handleChange}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="password">Mot de passe</Label>
+          <Input
+            id="password"
+            type="password"
+            name="password"
+            placeholder="Mot de passe"
+            value={form.password}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="confirmPassword">Confirmer le mot de passe</Label>
+          <Input
+            id="confirmPassword"
+            type="password"
+            name="confirmPassword"
+            placeholder="Confirmer le mot de passe"
+            value={form.confirmPassword}
+            onChange={handleChange}
+            required
+          />
+        </div>
 
         <div className="flex items-start space-x-2">
           <input
@@ -191,13 +215,13 @@ export default function SignUpPage() {
           </label>
         </div>
 
-        <button
+        <Button
           type="submit"
           disabled={loading || !agreedToTerms}
-          className="w-full py-3 bg-blue-600 text-white font-semibold rounded-md hover:bg-blue-700 disabled:opacity-50"
+          className="w-full"
         >
           {loading ? 'Création…' : 'Créer mon compte'}
-        </button>
+        </Button>
 
         <p className="text-xs text-center text-gray-500 dark:text-gray-400">
           Déjà un compte?{' '}

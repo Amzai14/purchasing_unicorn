@@ -54,13 +54,13 @@ export default function Drawer({ open, onClose }) {
       />
 
       <div
-        className={`absolute inset-y-0 left-0 w-full max-w-xs transform bg-background/95 p-6 shadow-premium-lg transition-transform duration-200 ${
+        className={`absolute inset-y-0 left-0 w-full max-w-xs transform bg-white/95 p-6 shadow-premium-lg transition-transform duration-200 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <button
           onClick={onClose}
-          className="absolute right-5 top-5 inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-background/90 text-muted-foreground transition hover:text-foreground"
+          className="absolute right-5 top-5 inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white/90 text-muted-foreground transition hover:text-foreground"
           aria-label="Fermer le menu"
           type="button"
         >
@@ -84,14 +84,14 @@ export default function Drawer({ open, onClose }) {
                 className={`flex items-center gap-3 rounded-xl border px-3 py-3 text-sm font-medium transition ${
                   active
                     ? 'border-primary bg-primary/10 text-primary'
-                    : 'border-border/60 bg-background/80 text-muted-foreground hover:border-border hover:bg-background/90 hover:text-foreground'
+                    : 'border-gray-200 bg-white/80 text-muted-foreground hover:border-gray-300 hover:bg-white/90 hover:text-foreground'
                 }`}
               >
                 <span
                   className={`flex h-9 w-9 items-center justify-center rounded-lg ${
                     active
                       ? 'bg-primary/20 text-primary'
-                      : 'border border-border/50 bg-background/80 text-muted-foreground'
+                      : 'border border-gray-200 bg-white/80 text-muted-foreground'
                   }`}
                 >
                   <Icon className="h-4 w-4" />

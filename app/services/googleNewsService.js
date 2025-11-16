@@ -208,6 +208,53 @@ function resolveArticleDateValue(article) {
 
 
 
+function resolveSourceMetadata(article, fallback = '') {
+  const fallbackTrimmed = toTrimmedString(fallback) || 'Google News';
+  const sourceName = resolveSourceNameFromArticle(article, fallbackTrimmed) || fallbackTrimmed;
+
+  let sourceUrl = toTrimmedString(article.sourceUrl);
+
+  if (!sourceUrl && article.source) {
+    if (typeof article.source === 'string') {
+      const sourceString = toTrimmedString(article.source);
+      if (sourceString.startsWith('http')) {
+        sourceUrl = sourceString;
+      }
+    } else if (typeof article.source === 'object' && article.source !== null) {
+      const urlCandidates = [
+        article.source.url,
+        article.source.link,
+        article.source.href,
+        article.source.website,
+        article.source.sourceUrl,
+        article.source['@_url'],
+        article.source['@_href'],
+        article.source.value
+      ];
+
+      for (const candidate of urlCandidates) {
+        const trimmedCandidate = toTrimmedString(candidate);
+        if (trimmedCandidate && trimmedCandidate.startsWith('http')) {
+          sourceUrl = trimmedCandidate;
+          break;
+        }
+      }
+    }
+  }
+
+  if (!sourceUrl) {
+    const linkCandidate = toTrimmedString(article.link);
+    if (linkCandidate) {
+      sourceUrl = linkCandidate;
+    }
+  }
+
+  return {
+    sourceName,
+    sourceUrl
+  };
+}
+
 function resolveInternalApiBaseUrl() {
   const candidates = [
     process.env.INTERNAL_API_BASE_URL,
@@ -232,8 +279,37 @@ function resolveInternalApiBaseUrl() {
     return normalized.replace(/\/$/, '');
   }
 
+  const portCandidates = [
+    process.env.PORT,
+    process.env.NEXT_PUBLIC_PORT,
+    process.env.NEXT_DEV_PORT
+  ].filter(Boolean);
+
+  for (const port of portCandidates) {
+    const normalizedPort = port.toString().trim();
+    if (!normalizedPort) {
+      continue;
+    }
+
+    const hostCandidates = [
+      process.env.HOST,
+      process.env.NEXT_PUBLIC_HOST,
+      'localhost',
+      '127.0.0.1'
+    ].filter(Boolean);
+
+    for (const host of hostCandidates) {
+      const trimmedHost = host.toString().trim();
+      if (!trimmedHost) {
+        continue;
+      }
+
+      return `http://${trimmedHost.replace(/\/$/, '')}:${normalizedPort}`;
+    }
+  }
+
   if (process.env.NODE_ENV !== 'production') {
-    return 'http://localhost:3000';
+    return `http://localhost:${process.env.PORT || 3000}`;
   }
 
   return '';
@@ -343,7 +419,7 @@ export async function ingestGoogleNews(fullQuery, options = {}) {
     console.log(`Nombre d'items apr+�s filtrage (assoupli): ${filtered.length}`); // Ajout du log apr+�s filtrage
     
     // Transformation en format standardis+�
-    const articles = filtered.map(item => {
+    const articles = await Promise.all(filtered.map(async (item) => {
     // Utiliser item.source.url si disponible et valide, sinon fallback sur item.link
     // item.link semble +�tre l'URL de redirection de Google News, pas l'URL finale de l'article.
     // item.source.url (ou item.sourceUrl) devrait contenir l'URL de l'article original.
@@ -364,23 +440,75 @@ export async function ingestGoogleNews(fullQuery, options = {}) {
     // Extraire sourceName et sourceUrl depuis l'objet source
     const sourceNode = item.source || {};
     const sourceName = (typeof sourceNode === 'object' ? (sourceNode['#text'] || sourceNode.$text || '') : sourceNode) || 'Google News';
-    const sourceUrl = (typeof sourceNode === 'object' ? (sourceNode['@_url'] || sourceNode.url || '') : '') || '';
+    // CRITIQUE: Décoder le token Google News pour obtenir la VRAIE URL de l'article
+    // item.source.url est souvent juste la homepage, pas l'URL de l'article
+    let sourceUrl = '';
+    if (item.link && item.link.includes('news.google.com')) {
+      try {
+        const { decodeGoogleNewsUrl } = await import('./articleScrapingService');
+        const decoded = decodeGoogleNewsUrl(item.link);
+        if (decoded && !decoded.includes('news.google.com')) {
+          try {
+            const urlObj = new URL(decoded);
+            const isHomepage = urlObj.pathname === '/' || urlObj.pathname === '';
+            if (!isHomepage) {
+              sourceUrl = decoded;
+              console.log(`[ingestGoogleNews] ✓ Decoded to real article URL: ${decoded}`);
+            }
+          } catch (e) {
+            sourceUrl = decoded;
+          }
+        }
+      } catch (error) {
+        console.warn(`[ingestGoogleNews] Error decoding:`, error.message);
+      }
+    }
+    // Fallback sur sourceNode si décodage échoué
+    if (!sourceUrl) {
+      const sourceUrlFromNode = (typeof sourceNode === 'object' ? (sourceNode['@_url'] || sourceNode.url || '') : '') || '';
+      if (sourceUrlFromNode) {
+        try {
+          const urlObj = new URL(sourceUrlFromNode);
+          const isHomepage = urlObj.pathname === '/' || urlObj.pathname === '';
+          if (!isHomepage) {
+            sourceUrl = sourceUrlFromNode;
+          } else {
+            sourceUrl = actualArticleUrl; // Use actualArticleUrl as fallback
+          }
+        } catch (e) {
+          sourceUrl = sourceUrlFromNode;
+        }
+      } else {
+        sourceUrl = actualArticleUrl;
+      }
+    }
     
     return {
       id: item.guid || actualArticleUrl, // Utiliser guid ou actualArticleUrl comme id
-      title: item.title,
+      title: toTrimmedString(item.title) || 'Sans titre',
       link: actualArticleUrl, // C'est L'URL +� utiliser pour la d+�duplication
       googleNewsLink: item.link, // On garde l'URL de Google News au cas o+�
       pubDate: item.isoDate || item.pubDate,
-      contentSnippet: item.contentSnippet || item.content,
-      sourceName: sourceName, // Maintenant une string
-      sourceUrl: sourceUrl,   // Maintenant une string
+      contentSnippet: toTrimmedString(item.contentSnippet || item.content || item.description || item.snippet || ''),
+      snippet: toTrimmedString(item.contentSnippet || item.content || item.description || item.snippet || ''),
+      description: toTrimmedString(item.contentSnippet || item.content || item.description || item.snippet || ''),
+      content: toTrimmedString(item.contentSnippet || item.content || item.description || item.snippet || ''),
+      sourceName: toTrimmedString(sourceName) || 'Google News',
+      url: actualArticleUrl,
+      isoDate: item.isoDate || item.pubDate,
+      sourceUrl: sourceUrl || actualArticleUrl, // URL réelle de l'article (PAS homepage)
       // ... autres champs si n+�cessaire
     };
-    }).sort((a, b) => b.pubDate - a.pubDate);
+    }));
+    
+    const sorted = articles.sort((a, b) => {
+      const dateA = a.pubDate ? new Date(a.pubDate) : new Date(0);
+      const dateB = b.pubDate ? new Date(b.pubDate) : new Date(0);
+      return dateB - dateA;
+    });
     
     // D+�duplication par URL et titre similaire
-    const deduplicated = deduplicateArticles(articles);
+    const deduplicated = deduplicateArticles(sorted);
     
     // Mise en cache
     cache.set(cacheKey, {
@@ -537,18 +665,21 @@ export async function fetchGoogleNewsArticles(feed) {
       return [];
     }
 
-    const formattedArticles = articles.map(item => ({
-      id: item.id || item.link || randomUUID(),
-      title: item.title || 'Sans titre',
-      link: item.link || '',
-      pubDate: item.pubDate ? new Date(item.pubDate) : new Date(),
-      content: item.contentSnippet || item.content || '',
-      sourceName: item.source?.name || item.sourceName || 'Google News',
-      sourceUrl: item.sourceUrl || item.source?.url || item.link || '',
-      feedId: feed.id,
-      hash: item.id || item.link,
-      image: item.image || null
-    }));
+    const formattedArticles = articles.map(item => {
+      const { sourceName, sourceUrl } = resolveSourceMetadata(item, 'Google News');
+      return {
+        id: item.id || item.link || randomUUID(),
+        title: item.title || 'Sans titre',
+        link: item.link || '',
+        pubDate: item.pubDate ? new Date(item.pubDate) : new Date(),
+        content: item.contentSnippet || item.content || '',
+        sourceName,
+        sourceUrl,
+        feedId: feed.id,
+        hash: item.id || item.link,
+        image: item.image || null
+      };
+    });
 
     console.log(`Fetched ${formattedArticles.length} articles from Google News for "${fullQuery}"`);
 
@@ -589,18 +720,21 @@ export async function fetchGoogleNewsArticles(feed) {
           const retryArticles = await retryResponse.json();
 
           if (Array.isArray(retryArticles)) {
-            const formattedRetryArticles = retryArticles.map(item => ({
-              id: item.id || randomUUID(),
-              title: item.title || 'Titre non disponible',
-              link: item.link || '#',
-              pubDate: item.pubDate ? new Date(item.pubDate) : new Date(),
-              content: item.contentSnippet || item.content || '',
-              sourceName: item.sourceName || 'Google News',
-              sourceUrl: item.sourceUrl || item.source?.url || '',
-              feedId: feed.id,
-              hash: item.id || item.link,
-              image: item.image || null
-            }));
+            const formattedRetryArticles = retryArticles.map(item => {
+              const { sourceName, sourceUrl } = resolveSourceMetadata(item, 'Google News');
+              return {
+                id: item.id || randomUUID(),
+                title: item.title || 'Titre non disponible',
+                link: item.link || '#',
+                pubDate: item.pubDate ? new Date(item.pubDate) : new Date(),
+                content: item.contentSnippet || item.content || '',
+                sourceName,
+                sourceUrl,
+                feedId: feed.id,
+                hash: item.id || item.link,
+                image: item.image || null
+              };
+            });
 
             if (formattedRetryArticles.length > 0) {
               console.log(`[fetchGoogleNewsArticles] Retry r�ussi avec ${formattedRetryArticles.length} articles`);

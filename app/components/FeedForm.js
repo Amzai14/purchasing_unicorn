@@ -8,8 +8,12 @@ import { buildGoogleQuery } from '../../utils/googleQueryBuilder';
 import Modal from './Modal';
 import ArticleList from './ArticleList';
 import CollapsibleSection from './ui/collapsible-section';
-import { Card } from './ui/Card';
+import { Card } from './ui/card';
 import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Textarea } from './ui/textarea';
+import { Label } from './ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import {
   PlusIcon,
   TrashIcon,
@@ -455,52 +459,51 @@ export default function FeedForm({ onClose, onSuccess, onFeedAdded }) {
             >
             <div className="grid grid-cols-1 gap-4">
               <div>
-                <label htmlFor="title" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <Label htmlFor="title">
                   Titre *
-                </label>
-                <input
+                </Label>
+                <Input
                   type="text"
                   id="title"
                   name="title"
                   required
                   value={formData.title}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-gray-200"
                 />
               </div>
               
               <div>
-                <label htmlFor="description" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <Label htmlFor="description">
                   Description
-                </label>
-                <textarea
+                </Label>
+                <Textarea
                   id="description"
                   name="description"
                   value={formData.description}
                   onChange={handleChange}
-                  rows="2"
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-gray-200"
+                  rows={2}
                 />
               </div>
               
               <div>
-                <label htmlFor="familleAchat" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                <Label htmlFor="familleAchat">
                   Famille d'achat
-                </label>
-                <select
-                  id="familleAchat"
-                  name="familleAchat"
+                </Label>
+                <Select
                   value={formData.familleAchat}
-                  onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 dark:border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-gray-200"
+                  onValueChange={(value) => handleChange({ target: { name: 'familleAchat', value } })}
                 >
-                  <option value="">Sélectionner une famille d'achat</option>
-                  {FAMILLES_ACHAT.map(famille => (
-                    <option key={famille.id} value={famille.id}>
-                      {famille.label}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Sélectionner une famille d'achat" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {FAMILLES_ACHAT.map(famille => (
+                      <SelectItem key={famille.id} value={famille.id}>
+                        {famille.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                   Cette famille servira de tag pour organiser vos feeds.
                 </p>

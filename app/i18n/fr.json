@@ -1,0 +1,16 @@
+{
+  "dashboard.title": "Catégories Achats",
+  "dashboard.subtitle": "Explorez les catégories pour accéder à l'intelligence métier",
+  "feeds.new": "Nouveau feed",
+  "collections.share": "Partager la collection",
+  "modal.send": "Envoyer",
+  "modal.send_test": "Test d'envoi",
+  "modal.recipients": "Destinataires",
+  "modal.intro": "Message d'introduction",
+  "status.active": "ACTIF",
+  "status.inactive": "INACTIF",
+  "common.explore": "Explorer",
+  "common.loading": "Chargement...",
+  "common.error": "Erreur",
+  "common.success": "Succès"
+}

@@ -30,24 +30,36 @@ export function useIntelligentPrefetch() {
   ];
 
   useEffect(() => {
-    // Préchargement intelligent des routes principales (une seule fois)
-    mainRoutes.forEach(route => {
-      if (route !== pathname && !prefetchedRef.current.has(route)) {
-        router.prefetch(route);
-        prefetchedRef.current.add(route);
-      }
-    });
-  }, [pathname]); // Dépendance stable
+    // Préchargement intelligent des routes principales avec throttling
+    const prefetchRoutes = () => {
+      mainRoutes.forEach(route => {
+        if (route !== pathname && !prefetchedRef.current.has(route)) {
+          router.prefetch(route);
+          prefetchedRef.current.add(route);
+        }
+      });
+    };
+
+    // Throttle prefetching to prevent rapid calls
+    const timeoutId = setTimeout(prefetchRoutes, 100);
+    return () => clearTimeout(timeoutId);
+  }, [pathname, router]); // Dépendance stable
 
   const prefetchRoute = (route) => {
     if (!prefetchedRef.current.has(route)) {
-      router.prefetch(route);
-      prefetchedRef.current.add(route);
+      // Throttle prefetch calls
+      setTimeout(() => {
+        router.prefetch(route);
+        prefetchedRef.current.add(route);
+      }, 50);
     }
   };
 
   const navigateInstantly = (route) => {
-    router.push(route);
+    // Add small delay to prevent rapid navigation
+    setTimeout(() => {
+      router.push(route);
+    }, 10);
   };
 
   return {

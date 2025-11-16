@@ -14,7 +14,7 @@ import {
 } from "@heroicons/react/24/outline";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/Card";
+import { Card, CardHeader, CardContent, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -269,7 +269,7 @@ export default function FeedsClient({ initialFeeds = [] }) {
             </Button>
           </div>
 
-          <Button onClick={() => setOpenDialog(true)} variant="primary" className="gap-2">
+          <Button onClick={() => setOpenDialog(true)} variant="primary" size="lg" className="gap-2">
             <PlusCircleIcon className="h-5 w-5" />
             Nouveau feed
           </Button>
@@ -288,16 +288,16 @@ export default function FeedsClient({ initialFeeds = [] }) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[...Array(6)].map((_, i) => (
             <Card key={i} className="animate-pulse">
-              <CardHeader>
+              <div className="p-6">
                 <div className="h-4 bg-gray-200 rounded w-3/4"></div>
                 <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-              </CardHeader>
-              <CardContent>
+              </div>
+              <div className="px-6 pb-6">
                 <div className="space-y-2">
                   <div className="h-3 bg-gray-200 rounded"></div>
                   <div className="h-3 bg-gray-200 rounded w-5/6"></div>
                 </div>
-              </CardContent>
+              </div>
             </Card>
           ))}
         </div>
@@ -344,9 +344,9 @@ export default function FeedsClient({ initialFeeds = [] }) {
                         <CardTitle className="text-lg leading-tight group-hover:text-blue-600 transition-colors">
                           {feed.title}
                         </CardTitle>
-                        <p className="mt-1 text-sm text-[--color-muted]">
+                        <CardDescription className="mt-1">
                           {feed.description}
-                        </p>
+                        </CardDescription>
                       </div>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -440,13 +440,13 @@ export default function FeedsClient({ initialFeeds = [] }) {
                 </Card>
               ) : (
                 <Card className={`hover:shadow-lg transition-shadow ${loadingCounts.has(feed._id) ? 'animate-pulse' : ''}`}>
-                  <CardContent className="p-4">
+                  <div className="p-4">
                     <div className="flex items-center justify-between">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-3">
-                          <CardTitle className="text-lg group-hover:text-blue-600 transition-colors">
+                          <h3 className="text-lg group-hover:text-blue-600 transition-colors text-[--color-ink]">
                             {feed.title}
-                          </CardTitle>
+                          </h3>
                           <Badge
                             variant={feed.isActive ? "default" : "secondary"}
                             className="text-xs"
@@ -509,7 +509,7 @@ export default function FeedsClient({ initialFeeds = [] }) {
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
-                  </CardContent>
+                  </div>
                 </Card>
               )}
             </Link>

@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { LightningBoltIcon, CheckCircledIcon, ClockIcon, ActivityLogIcon } from '@radix-ui/react-icons';
 
 export default function StatsCards({ stats }) {

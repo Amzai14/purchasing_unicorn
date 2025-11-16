@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Dialog } from '@headlessui/react';
 import { X, Mail, Eye, Send, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
-import { Card } from './ui/Card';
+import { Card } from './ui/card';
 import { Button } from './ui/button';
 
 const EmailShareModal = ({ 
@@ -18,6 +18,7 @@ const EmailShareModal = ({
 }) => {
   const [recipients, setRecipients] = useState('');
   const [introMessage, setIntroMessage] = useState('');
+  const [subject, setSubject] = useState('');
   const [selectedArticles, setSelectedArticles] = useState([]);
   const [previewMode, setPreviewMode] = useState(false);
   const [errors, setErrors] = useState({});
@@ -40,6 +41,7 @@ const EmailShareModal = ({
     if (!isOpen) {
       setRecipients('');
       setIntroMessage('');
+      setSubject('');
       setSelectedArticles([]);
       setErrors({});
       setPreviewMode(false);
@@ -245,6 +247,20 @@ const EmailShareModal = ({
                   placeholder="Bonjour, voici ma veille sur..."
                   className="w-full p-3 border border-gray-300 rounded-lg resize-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                   rows={4}
+                />
+              </div>
+
+              {/* Subject Line */}
+              <div className="mb-6">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Sujet de l'email
+                </label>
+                <input
+                  type="text"
+                  value={subject || `${collection?.name} - Veille AchatNews`}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder={`${collection?.name} - Veille AchatNews`}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                 />
               </div>
 

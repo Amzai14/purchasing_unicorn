@@ -4,11 +4,9 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { withAuth } from '../../hooks/useAuth';
 import { 
-  MapPinIcon,
-  PlusIcon,
-  CheckIcon
-} from '@radix-ui/react-icons';
-import { 
+  MapPin,
+  Plus,
+  Check,
   Truck,
   Ship,
   Plane,
@@ -20,6 +18,7 @@ import { getArticlesForFeed } from '../../services/feedService';
 import ArticleModal from '../../components/ArticleModal';
 import AddToCollectionButton from '../../components/AddToCollectionButton';
 import BookmarkButton from '../../components/BookmarkButton';
+import { processArticleUrls } from '@/utils/googleNewsDecoder';
 
 function LogistiqueTransportPage() {
   const router = useRouter();
@@ -155,7 +154,9 @@ function LogistiqueTransportPage() {
   };
 
   const handleArticleClick = (article) => {
-    setSelectedArticle(article);
+    // Process article URLs to decode Google News URLs
+    const processedArticle = processArticleUrls(article);
+    setSelectedArticle(processedArticle);
     setIsModalOpen(true);
   };
 
@@ -240,12 +241,12 @@ function LogistiqueTransportPage() {
                     >
                       {isFollowed ? (
                         <>
-                          <CheckIcon className="h-4 w-4 inline mr-1" />
+                          <Check className="h-4 w-4 inline mr-1" />
                           Suivi
                         </>
                       ) : (
                         <>
-                          <PlusIcon className="h-4 w-4 inline mr-1" />
+                          <Plus className="h-4 w-4 inline mr-1" />
                           Suivre
                         </>
                       )}

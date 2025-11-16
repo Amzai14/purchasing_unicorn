@@ -25,6 +25,12 @@ export const GET = withTenantContext(async function(request, { params }) {
     }
 
     const organization = await getOrganization(tenantId);
+    if (!organization) {
+      return NextResponse.json(
+        { success: false, error: 'Organization not found' },
+        { status: 404 }
+      );
+    }
 
     return NextResponse.json({
       success: true,

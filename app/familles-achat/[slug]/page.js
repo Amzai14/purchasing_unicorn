@@ -5,7 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { withAuth } from '../../hooks/useAuth';
 import { getFamilleAchatBySlug } from '../../services/familleAchatService';
 import { getFeedsByFamilleAchat } from '../../services/feedManagerService';
-import { PlusIcon, Pencil1Icon, TrashIcon } from '@radix-ui/react-icons';
+import { Plus, Edit, Trash2 } from 'lucide-react';
 
 function FamilleAchatPage() {
   const router = useRouter();
@@ -62,7 +62,7 @@ function FamilleAchatPage() {
           onClick={() => router.push(`/familles-achat/${slug}/add-feed`)}
           className="bg-gray-900 hover:bg-gray-800 text-white px-6 py-2 rounded-lg font-light transition-colors flex items-center"
         >
-          <PlusIcon className="w-4 h-4 mr-2" />
+          <Plus className="w-4 h-4 mr-2" />
           Add Sous-Famille
         </button>
       </div>
@@ -74,7 +74,7 @@ function FamilleAchatPage() {
               <h3 className="text-xl font-semibold mb-2">{feed.title}</h3>
               <div className="flex space-x-2">
                 <button onClick={() => router.push(`/feeds/edit/${feed._id}`)} className="p-1 hover:bg-gray-100 rounded">
-                  <Pencil1Icon className="w-4 h-4" />
+                  <Edit className="w-4 h-4" />
                 </button>
               </div>
             </div>

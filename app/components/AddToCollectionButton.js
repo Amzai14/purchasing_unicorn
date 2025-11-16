@@ -1,23 +1,28 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import CollectionSelector from './CollectionSelector';
+
+import FolderTreeModal from './FolderTreeModal';
 import { validateArticle } from '../utils/collectionHelpers';
-import { isQuotaExceeded, getAllCollections, isArticleInCollection } from '../services/collectionService';
+import {
+  getAllCollections,
+  isArticleInCollection,
+  isQuotaExceeded,
+} from '../services/collectionService';
 import { useNotification } from './Notification';
 
 /**
- * Bouton pour ajouter un article à une collection
- * Affiche un modal avec le sélecteur de collections
+ * Button used to add an article to a collection
+ * Opens the folder tree modal inside a portal anchored to document.body
  */
 export default function AddToCollectionButton({ article }) {
   const [showSelector, setShowSelector] = useState(false);
   const [added, setAdded] = useState(false);
   const [portalTarget, setPortalTarget] = useState(null);
+
   const { showWarning } = useNotification();
 
-  // Fermer le modal quand on clique à l'extérieur
   const handleOutsideClick = () => {
     setShowSelector(false);
   };
@@ -42,35 +47,38 @@ export default function AddToCollectionButton({ article }) {
     };
   }, [portalTarget, showSelector]);
 
-  const handleClick = () => {
+  const handleClick = (event) => {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
     console.log('[AddToCollectionButton] Article reçu:', article);
-    
+
     const validation = validateArticle(article);
     if (!validation.valid) {
-      console.error('[AddToCollectionButton] Article invalide:', validation.error);
+      console.error('[AddToCollectionButton] Invalid article:', validation.error);
       showWarning("Impossible d'ajouter cet article", validation.error);
       return;
     }
 
     if (isQuotaExceeded()) {
       showWarning(
-        "Votre stockage local est plein.",
-        "Les collections sont synchronisées avec le serveur mais le cache local est désactivé."
+        'Votre stockage local est plein.',
+        'Les collections sont synchronisées avec le serveur mais le cache local est désactivé.'
       );
     }
-    
+
     setShowSelector(true);
   };
-  
-  // Effet pour montrer un succès visuel
+
   useEffect(() => {
     if (added) {
       const timer = setTimeout(() => setAdded(false), 2000);
       return () => clearTimeout(timer);
     }
   }, [added]);
-  
-  // Vérifier si l'article est valide
+
   const isArticleValid = article && validateArticle(article).valid;
 
   const buttonClass = () => {
@@ -78,19 +86,31 @@ export default function AddToCollectionButton({ article }) {
     if (added) return 'text-green-500';
     return 'text-gray-500 hover:text-gray-700';
   };
-  
+
   return (
     <>
       <button
         onClick={handleClick}
+        onMouseDown={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+        }}
         disabled={!isArticleValid}
         className={`focus:outline-none transition-colors ${buttonClass()}`}
-        title={!isArticleValid ? `Impossible d'ajouter: ${validateArticle(article)?.error || 'Article invalide'}` : "Ajouter à une collection"}
-        aria-label="Ajouter à une collection"
+        title={
+          !isArticleValid
+            ? `Impossible d'ajouter: ${validateArticle(article)?.error || 'Article invalide'}`
+            : 'Ajouter à un dossier'
+        }
+        aria-label="Ajouter à un dossier"
       >
         {added ? (
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+            <path
+              fillRule="evenodd"
+              d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+              clipRule="evenodd"
+            />
           </svg>
         ) : (
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -98,46 +118,47 @@ export default function AddToCollectionButton({ article }) {
           </svg>
         )}
       </button>
-      
-      {showSelector && portalTarget ? (
-        createPortal(
-          (
+
+      {showSelector && portalTarget
+        ? createPortal(
             <div
-              className="fixed inset-0 bg-black bg-opacity-50 z-[9999] flex items-center justify-center p-4"
+              className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/30 backdrop-blur-sm p-4"
               onClick={handleOutsideClick}
               role="dialog"
               aria-modal="true"
             >
               <div
                 className="relative w-full max-w-md max-h-[calc(100vh-2rem)] bg-white dark:bg-gray-800 rounded-lg shadow-lg"
-                onClick={(e) => e.stopPropagation()}
+                onClick={(event) => event.stopPropagation()}
                 style={{ maxHeight: '90vh', overflow: 'auto' }}
               >
-                <CollectionSelector
+                <FolderTreeModal
                   article={article}
                   onClose={async (hasChanges) => {
                     setShowSelector(false);
-                    if (hasChanges !== true) return; // only refetch when explicitly true
+                    if (hasChanges !== true) return;
                     try {
                       const collections = await getAllCollections();
-                      const found = collections.some(c => isArticleInCollection(c.id, article));
-                      if (found) setAdded(true);
-                    } catch (_) {
-                      // best-effort; ignore errors
+                      const found = collections.some((collection) =>
+                        isArticleInCollection(collection.id, article)
+                      );
+                      if (found) {
+                        setAdded(true);
+                      }
+                    } catch {
+                      // ignore errors while refreshing collections
                     }
                   }}
                   onAdded={() => {
                     setAdded(true);
-                    // Optionally close the selector right after success for faster UX
                     setShowSelector(false);
                   }}
                 />
               </div>
-            </div>
-          ),
-          portalTarget
-        )
-      ) : null}
+            </div>,
+            portalTarget
+          )
+        : null}
     </>
   );
 }

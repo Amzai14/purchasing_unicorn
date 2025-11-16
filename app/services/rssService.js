@@ -142,11 +142,17 @@ export async function fetchRSSFeedDirect(feedUrl, feedId = null, feedName = null
       const description = item.description?.['#text'] || item.description || item.summary?.['#text'] || item.summary || '';
       const pubDate = item.pubDate || item.published || item['dc:date'] || new Date().toISOString();
       
+      // Clean description and extract excerpt
+      const cleanDescription = description.replace(/<[^>]*>/g, '').trim();
+      const excerpt = cleanDescription.substring(0, 300);
+      
       return {
         id: `${feedId || 'rss'}-${index}-${Date.now()}`,
         title: title.trim(),
         url: link.trim(),
-        snippet: description.replace(/<[^>]*>/g, '').trim().substring(0, 300),
+        snippet: excerpt,
+        contentSnippet: excerpt, // Ensure contentSnippet is set for consistency
+        description: cleanDescription, // Keep full description
         publishedAt: new Date(pubDate).toISOString(),
         source: feedName || 'RSS Feed',
         feedId: feedId || 'rss'

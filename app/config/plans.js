@@ -1,200 +1,166 @@
-/**
- * Subscription Plans Configuration
- * 
- * Defines the available subscription plans with their features, quotas, and pricing
- */
-
+// Pricing plans configuration
 export const PLANS = {
-  FREE: {
+  free: {
     id: 'free',
-    name: 'Free',
-    description: 'Perfect for individuals and small teams getting started',
+    name: 'Gratuit',
+    description: 'Parfait pour commencer',
     price: {
       monthly: 0,
-      annual: 0,
+      yearly: 0,
     },
     features: [
-      'Up to 5 team members',
-      'Up to 10 feeds',
-      'Up to 50 collections',
-      '1,000 articles per day',
-      'Basic support',
-      'Standard integrations'
+      'Jusqu\'à 5 flux RSS',
+      'Jusqu\'à 50 articles par mois',
+      'Recherche basique',
+      'Support email',
     ],
-    quotas: {
-      maxUsers: 5,
-      maxFeeds: 10,
-      maxCollections: 50,
-      articlesPerDay: 1000,
-      storageGB: 5,
-      apiCallsPerDay: 10000,
+    limits: {
+      feeds: 5,
+      articlesPerMonth: 50,
+      users: 1,
+      collections: 10,
     },
     stripePriceId: {
-      monthly: null, // Free plan
-      annual: null,
-    }
+      monthly: null,
+      yearly: null,
+    },
   },
-  
-  PRO: {
-    id: 'pro',
-    name: 'Pro',
-    description: 'Ideal for growing teams that need more power and features',
+  basic: {
+    id: 'basic',
+    name: 'Basique',
+    description: 'Pour les petites équipes',
     price: {
       monthly: 29,
-      annual: 290, // 2 months free (17% discount)
+      yearly: 290,
     },
     features: [
-      'Up to 25 team members',
-      'Unlimited feeds',
-      'Unlimited collections',
-      '10,000 articles per day',
-      'Priority support',
-      'Advanced integrations',
-      'Custom branding',
-      'API access',
-      '14-day free trial'
+      'Jusqu\'à 25 flux RSS',
+      'Jusqu\'à 500 articles par mois',
+      'Recherche avancée',
+      'Collections illimitées',
+      'Support prioritaire',
+      'Export PDF',
     ],
-    quotas: {
-      maxUsers: 25,
-      maxFeeds: -1, // Unlimited
-      maxCollections: -1, // Unlimited
-      articlesPerDay: 10000,
-      storageGB: 100,
-      apiCallsPerDay: 100000,
+    limits: {
+      feeds: 25,
+      articlesPerMonth: 500,
+      users: 5,
+      collections: -1, // unlimited
     },
     stripePriceId: {
-      monthly: process.env.STRIPE_PRO_MONTHLY_PRICE_ID,
-      annual: process.env.STRIPE_PRO_ANNUAL_PRICE_ID,
+      monthly: process.env.STRIPE_BASIC_MONTHLY_PRICE_ID,
+      yearly: process.env.STRIPE_BASIC_YEARLY_PRICE_ID,
     },
-    trialDays: 14
   },
-  
-  BUSINESS: {
-    id: 'business',
-    name: 'Business',
-    description: 'For large organizations with advanced needs',
+  professional: {
+    id: 'professional',
+    name: 'Professionnel',
+    description: 'Pour les équipes en croissance',
     price: {
-      monthly: 99,
-      annual: 990, // 2 months free (17% discount)
+      monthly: 79,
+      yearly: 790,
     },
     features: [
-      'Unlimited team members',
-      'Unlimited feeds',
-      'Unlimited collections',
-      'Unlimited articles',
-      'Dedicated support',
-      'All integrations',
-      'White-label solution',
-      'Advanced API access',
-      'SSO/SAML support',
-      'Audit logs',
-      'Custom data retention',
-      'SLA guarantee'
+      'Jusqu\'à 100 flux RSS',
+      'Jusqu\'à 2000 articles par mois',
+      'Recherche avancée + IA',
+      'Analytics détaillés',
+      'Intégrations API',
+      'Support dédié',
+      'Formation incluse',
     ],
-    quotas: {
-      maxUsers: -1, // Unlimited
-      maxFeeds: -1, // Unlimited
-      maxCollections: -1, // Unlimited
-      articlesPerDay: -1, // Unlimited
-      storageGB: 1000,
-      apiCallsPerDay: 1000000,
+    limits: {
+      feeds: 100,
+      articlesPerMonth: 2000,
+      users: 25,
+      collections: -1, // unlimited
     },
     stripePriceId: {
-      monthly: process.env.STRIPE_BUSINESS_MONTHLY_PRICE_ID,
-      annual: process.env.STRIPE_BUSINESS_ANNUAL_PRICE_ID,
-    }
-  }
+      monthly: process.env.STRIPE_PROFESSIONAL_MONTHLY_PRICE_ID,
+      yearly: process.env.STRIPE_PROFESSIONAL_YEARLY_PRICE_ID,
+    },
+  },
+  enterprise: {
+    id: 'enterprise',
+    name: 'Entreprise',
+    description: 'Pour les grandes organisations',
+    price: {
+      monthly: 199,
+      yearly: 1990,
+    },
+    features: [
+      'Flux RSS illimités',
+      'Articles illimités',
+      'IA et machine learning',
+      'Analytics avancés',
+      'SSO et LDAP',
+      'Support 24/7',
+      'Formation personnalisée',
+      'SLA garantie',
+    ],
+    limits: {
+      feeds: -1, // unlimited
+      articlesPerMonth: -1, // unlimited
+      users: -1, // unlimited
+      collections: -1, // unlimited
+    },
+    stripePriceId: {
+      monthly: process.env.STRIPE_ENTERPRISE_MONTHLY_PRICE_ID,
+      yearly: process.env.STRIPE_ENTERPRISE_YEARLY_PRICE_ID,
+    },
+  },
 };
 
-/**
- * Get plan by ID
- */
+// Get a specific plan by ID
 export function getPlan(planId) {
-  return Object.values(PLANS).find(plan => plan.id === planId) || PLANS.FREE;
+  return PLANS[planId] || null;
 }
 
-/**
- * Get all available plans
- */
-export function getAllPlans() {
+// Get all plans for comparison
+export function getPlanComparison() {
   return Object.values(PLANS);
 }
 
-/**
- * Get plan features for display
- */
-export function getPlanFeatures(planId) {
-  const plan = getPlan(planId);
-  return plan.features;
-}
-
-/**
- * Get plan quotas
- */
-export function getPlanQuotas(planId) {
-  const plan = getPlan(planId);
-  return plan.quotas;
-}
-
-/**
- * Check if a plan has a specific feature
- */
-export function hasFeature(planId, feature) {
-  const plan = getPlan(planId);
-  return plan.features.includes(feature);
-}
-
-/**
- * Get upgrade options for a current plan
- */
-export function getUpgradeOptions(currentPlanId) {
-  const currentPlan = getPlan(currentPlanId);
-  const allPlans = getAllPlans();
-  
-  return allPlans.filter(plan => {
-    // Only show plans that are higher tier than current
-    const planOrder = ['free', 'pro', 'business'];
-    const currentIndex = planOrder.indexOf(currentPlanId);
-    const planIndex = planOrder.indexOf(plan.id);
-    
-    return planIndex > currentIndex;
-  });
-}
-
-/**
- * Calculate annual discount percentage
- */
-export function getAnnualDiscount(planId) {
-  const plan = getPlan(planId);
-  if (plan.price.monthly === 0) return 0;
-  
-  const monthlyTotal = plan.price.monthly * 12;
-  const annualPrice = plan.price.annual;
-  const discount = ((monthlyTotal - annualPrice) / monthlyTotal) * 100;
-  
-  return Math.round(discount);
-}
-
-/**
- * Format price for display
- */
-export function formatPrice(amount, currency = 'EUR') {
+// Format price for display
+export function formatPrice(price, currency = 'EUR') {
+  if (price === 0) return 'Gratuit';
   return new Intl.NumberFormat('fr-FR', {
     style: 'currency',
     currency: currency,
-  }).format(amount / 100);
+  }).format(price);
 }
 
-/**
- * Get plan comparison data for pricing page
- */
-export function getPlanComparison() {
-  return getAllPlans().map(plan => ({
-    ...plan,
-    annualDiscount: getAnnualDiscount(plan.id),
-    formattedPrice: {
-      monthly: formatPrice(plan.price.monthly),
-      annual: formatPrice(plan.price.annual),
-    }
-  }));
+// Get plan limits
+export function getPlanLimits(planId) {
+  const plan = getPlan(planId);
+  return plan ? plan.limits : null;
+}
+
+// Check if a plan has a specific feature
+export function hasFeature(planId, feature) {
+  const plan = getPlan(planId);
+  return plan ? plan.features.includes(feature) : false;
+}
+
+// Get upgrade recommendations
+export function getUpgradeRecommendations(currentPlanId, usage) {
+  const currentPlan = getPlan(currentPlanId);
+  if (!currentPlan) return [];
+
+  const recommendations = [];
+  
+  // Check if user is approaching limits
+  if (usage.feeds >= currentPlan.limits.feeds * 0.8) {
+    recommendations.push('Considérez un plan avec plus de flux RSS');
+  }
+  
+  if (usage.articles >= currentPlan.limits.articlesPerMonth * 0.8) {
+    recommendations.push('Considérez un plan avec plus d\'articles');
+  }
+  
+  if (usage.users >= currentPlan.limits.users * 0.8) {
+    recommendations.push('Considérez un plan avec plus d\'utilisateurs');
+  }
+
+  return recommendations;
 }

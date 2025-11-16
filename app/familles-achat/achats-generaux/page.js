@@ -4,11 +4,9 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { withAuth } from '../../hooks/useAuth';
 import { 
-  FileTextIcon,
-  PlusIcon,
-  CheckIcon
-} from '@radix-ui/react-icons';
-import { 
+  FileText,
+  Plus,
+  Check,
   ShoppingBag,
   Building,
   GraduationCap,
@@ -19,6 +17,8 @@ import { getArticlesForFeed } from '../../services/feedService';
 import ArticleModal from '../../components/ArticleModal';
 import AddToCollectionButton from '../../components/AddToCollectionButton';
 import BookmarkButton from '../../components/BookmarkButton';
+import { Button } from '../../components/ui/button';
+import { processArticleUrls } from '@/utils/googleNewsDecoder';
 
 function AchatsGenerauxPage() {
   const router = useRouter();
@@ -52,7 +52,7 @@ function AchatsGenerauxPage() {
       title: 'Cleaning & Maintenance',
       description: 'Cleaning services, hygiene products, facility maintenance',
       keywords: 'Onet Propreté & Services, DeCA Propreté',
-      icon: FileTextIcon,
+      icon: FileText,
       color: 'from-purple-500 to-purple-600'
     },
     {
@@ -68,7 +68,7 @@ function AchatsGenerauxPage() {
       title: 'Waste Management',
       description: 'Waste collection, treatment and recycling',
       keywords: 'Veolia, Suez, Paprec, Derichebourg',
-      icon: FileTextIcon,
+      icon: FileText,
       color: 'from-emerald-500 to-emerald-600'
     },
     {
@@ -233,7 +233,9 @@ function AchatsGenerauxPage() {
   };
 
   const handleArticleClick = (article) => {
-    setSelectedArticle(article);
+    // Process article URLs to decode Google News URLs
+    const processedArticle = processArticleUrls(article);
+    setSelectedArticle(processedArticle);
     setIsModalOpen(true);
   };
 
@@ -256,12 +258,9 @@ function AchatsGenerauxPage() {
                 Office supplies, services and site management
               </p>
             </div>
-            <button
-              onClick={() => router.push('/search')}
-              className="bg-gray-900 hover:bg-gray-800 text-white px-6 py-2 rounded-lg font-light transition-colors"
-            >
+            <Button onClick={() => router.push('/search')} variant="default">
               Back to Categories
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -270,7 +269,7 @@ function AchatsGenerauxPage() {
       <div className="p-8">
         <div className="space-y-8">
           {permanentFeeds.map((feed, feedIndex) => {
-            const IconComponent = feed.icon || FileTextIcon; // Fallback icon
+            const IconComponent = feed.icon || FileText; // Fallback icon
             
             // S'assurer que l'ID est unique et est une chaîne
             const feedKey = String(feed.id || `feed-${feedIndex}`);
@@ -293,29 +292,25 @@ function AchatsGenerauxPage() {
                         </p>
                       </div>
                     </div>
-                    <button
+                    <Button
                       onClick={() => handleFollowFeed(feed)}
                       disabled={isFollowed || isLoading}
-                      className={`
-                        px-6 py-2 rounded-lg font-light transition-all duration-200 flex items-center space-x-2
-                        ${isFollowed 
-                          ? 'bg-white/20 text-white cursor-not-allowed' 
-                          : 'bg-white text-gray-900 hover:bg-gray-100'
-                        }
-                      `}
+                      variant={isFollowed ? "secondary" : "default"}
+                      size="default"
+                      className={isFollowed ? "bg-white/20 text-white cursor-not-allowed" : "bg-white text-gray-900 hover:bg-gray-100"}
                     >
                       {isFollowed ? (
                         <>
-                          <CheckIcon className="w-4 h-4" />
+                          <Check className="w-4 h-4" />
                           <span>Following</span>
                         </>
                       ) : (
                         <>
-                          <PlusIcon className="w-4 h-4" />
+                          <Plus className="w-4 h-4" />
                           <span>Follow</span>
                         </>
                       )}
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
@@ -361,13 +356,13 @@ function AchatsGenerauxPage() {
                     </div>
                   )}
                   <div className="mt-6 flex justify-end">
-                    <button
+                    <Button
                       onClick={() => router.push(`/familles-achat/achats-generaux/${feedKey}`)}
-                      className="text-sm px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                      type="button"
+                      variant="outline"
+                      size="sm"
                     >
                       Voir plus
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>

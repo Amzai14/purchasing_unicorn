@@ -4,27 +4,27 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import {
-  CheckCircledIcon,
-  CrossCircledIcon,
-  ExclamationTriangleIcon,
-  ChevronLeftIcon,
-  PlusIcon,
-  LightningBoltIcon,
-  ActivityLogIcon,
-  BookmarkIcon,
-  ArchiveIcon,
-  PersonIcon,
-  GearIcon,
-  Cross2Icon,
-  HamburgerMenuIcon,
-  ChevronRightIcon,
-  DotsHorizontalIcon,
-  UpdateIcon,
-  MagnifyingGlassIcon,
-  MixerHorizontalIcon,
-  CalendarIcon,
-  FileTextIcon
-} from '@radix-ui/react-icons';
+  CheckCircle,
+  XCircle,
+  AlertTriangle,
+  ChevronLeft,
+  Plus,
+  Zap,
+  Activity,
+  Bookmark,
+  Archive,
+  User,
+  Settings,
+  X,
+  Menu,
+  ChevronRight,
+  MoreHorizontal,
+  RefreshCw,
+  Search,
+  SlidersHorizontal,
+  Calendar,
+  FileText
+} from 'lucide-react';
 
 export default function PageHeader({
   title,
@@ -68,17 +68,17 @@ export default function PageHeader({
     {
       id: 'link',
       label: 'Lien public',
-      icon: <MagnifyingGlassIcon className="w-4 h-4" />
+      icon: <Search className="w-4 h-4" />
     },
     {
       id: 'email',
       label: 'Par email',
-      icon: <MixerHorizontalIcon className="w-4 h-4" />
+      icon: <SlidersHorizontal className="w-4 h-4" />
     },
     {
       id: 'digest',
       label: 'Digest hebdomadaire',
-      icon: <CalendarIcon className="w-4 h-4" />
+      icon: <Calendar className="w-4 h-4" />
     }
   ];
 
@@ -86,22 +86,22 @@ export default function PageHeader({
     {
       id: 'json',
       label: 'JSON',
-      icon: <FileTextIcon className="w-4 h-4" />
+      icon: <FileText className="w-4 h-4" />
     },
     {
       id: 'csv',
       label: 'CSV',
-      icon: <UpdateIcon className="w-4 h-4" />
+      icon: <RefreshCw className="w-4 h-4" />
     },
     {
       id: 'pdf',
       label: 'PDF',
-      icon: <CheckCircledIcon className="w-4 h-4" />
+      icon: <CheckCircle className="w-4 h-4" />
     },
     {
       id: 'rss',
       label: 'RSS',
-      icon: <CrossCircledIcon className="w-4 h-4" />
+      icon: <XCircle className="w-4 h-4" />
     }
   ];
 
@@ -117,7 +117,7 @@ export default function PageHeader({
                 className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
                 aria-label="Retour"
               >
-                <ChevronLeftIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                <ChevronLeft className="w-5 h-5 text-gray-600 dark:text-gray-400" />
               </button>
             )}
 
@@ -128,7 +128,7 @@ export default function PageHeader({
                   {breadcrumbs.map((crumb, index) => (
                     <div key={index} className="flex items-center space-x-2">
                       {index > 0 && (
-                        <ChevronRightIcon className="w-3 h-3" />
+                        <ChevronRight className="w-3 h-3" />
                       )}
                       {crumb.href ? (
                         <button
@@ -186,7 +186,7 @@ export default function PageHeader({
                   onClick={() => setShowShareMenu(!showShareMenu)}
                   className="inline-flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white transition-colors"
                 >
-                  <DotsHorizontalIcon className="w-4 h-4" />
+                  <MoreHorizontal className="w-4 h-4" />
                   <span className="hidden sm:inline">Partager</span>
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -217,7 +217,7 @@ export default function PageHeader({
                   onClick={() => setShowExportMenu(!showExportMenu)}
                   className="inline-flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 transition-colors"
                 >
-                  <LightningBoltIcon className="w-4 h-4" />
+                  <Zap className="w-4 h-4" />
                   <span className="hidden sm:inline">Exporter</span>
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
